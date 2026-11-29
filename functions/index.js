@@ -597,7 +597,7 @@ async function loadParticipants() {
   if (participantsRefreshInProgress) return;
   participantsRefreshInProgress = true;
   try {
-    const response = await fetch("/api/confirmacoes", {
+    const response = await fetch("/api/confirmacoes?eventDate=" + encodeURIComponent(window.NEXT_EVENT_DATE), {
       cache: "no-store",
       headers: { "Cache-Control": "no-cache" }
     });
