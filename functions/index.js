@@ -1,6 +1,6 @@
 const OG_IMAGE = "https://alquilatucancha-public.s3.sa-east-1.amazonaws.com/production/public/clubs/bg/bg_default.jpeg";
 
-function nextEvent() {
+async function nextEvent() {
   const zone = "America/Sao_Paulo";
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
@@ -13,6 +13,15 @@ function nextEvent() {
     { day: 4, minutes: 19 * 60, time: "19:00", session: "QUINTA À NOITE" },
     { day: 6, minutes: 6 * 60, time: "06:00", session: "SÁBADO DE MANHÃ" }
   ];
+  try {
+    const response = await fetch("https://reminiscent-oyster-516.convex.site/evento");
+    const configured = await response.json();
+    if (response.ok && configured.eventDate) {
+      const candidate = new Date(configured.eventDate + "T12:00:00Z");
+      const date = new Intl.DateTimeFormat("pt-BR", {timeZone:"UTC",weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(candidate);
+      return {eventDate:configured.eventDate,time:"06:00",session:"FUTEBOL EXTRAORDINÁRIO",label:"EVENTO ESPECIAL",date,manual:true};
+    }
+  } catch {}
   for (let offset = 0; offset <= 7; offset++) {
     const candidate = new Date(today);
     candidate.setUTCDate(candidate.getUTCDate() + offset);
@@ -33,7 +42,7 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 export async function onRequest(context) {
-  const event = nextEvent();
+  const event = await nextEvent();
   const date = event.date;
   const desc = `${event.label} ${date}, às ${event.time}, no Campo do Corujão. Futebol oficial: quinta à noite e sábado pela manhã. Obrigatório o uso do colete ou de camisas nas cores do colete.`;
   const canonical = new URL(context.request.url).origin + "/";
@@ -67,7 +76,7 @@ h1{font-size:clamp(34px,8vw,54px);line-height:.98;margin:0;font-weight:900;lette
 button{width:100%;border:0;cursor:pointer;text-align:center;background:#b8f34a;color:#102b13;font-weight:900;font-size:17px;padding:17px 20px;border-radius:12px;margin-top:12px}
 button:disabled{opacity:.65;cursor:wait}.status{min-height:22px;color:#d7e6f6;font-size:14px;margin:10px 0 0}
 .participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
-.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
+.date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
 #enable-push{background:#d7e8ff;color:#102b4d;border:1px solid #9bb9d8;font-size:13px;padding:11px 14px;margin-top:16px}
 #push-help{color:#b7c6d8;font-size:11px;line-height:1.35;text-align:center;margin:7px 0 0}
 
@@ -272,7 +281,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 
 </style></head><body><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><p class="weekly-schedule">QUINTA ÀS 19H&nbsp; • &nbsp;SÁBADO ÀS 6H</p></div></section>
-<section class="content"><p class="date">${esc(date)}</p>
+<section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><p class="schedule-title">Alterar data do futebol</p><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
 <div class="details"><div class="detail"><span class="symbol">⏰</span><span class="time-line"><strong>Horário:</strong><span class="detail-value"><span id="event-time">${esc(event.time)}</span><button class="edit-time" id="edit-time" type="button" aria-label="Editar horário" title="Editar horário">✎</button></span></span></div>
 <div class="detail"><span class="symbol">📍</span><span class="time-line"><strong>Local:</strong><span class="detail-value"><span id="event-location">Campo do Corujão</span><button class="edit-time" id="edit-location" type="button" aria-label="Editar local" title="Editar local">✎</button></span></span></div></div>
 <p class="event-status" id="event-status" role="status" aria-live="polite" hidden></p>
@@ -311,6 +320,12 @@ const participantsToggle = document.getElementById("participants-toggle");
 const participantsScreen = document.getElementById("participants-screen");
 const participantsClose = document.getElementById("participants-close");
 const eventTime = document.getElementById("event-time");
+const editDate = document.getElementById("edit-date");
+const dateEditor = document.getElementById("date-editor");
+const dateInput = document.getElementById("date-input");
+const dateSave = document.getElementById("date-save");
+const dateReset = document.getElementById("date-reset");
+const dateStatus = document.getElementById("date-status");
 const scheduleEditor = document.getElementById("schedule-editor");
 const editTime = document.getElementById("edit-time");
 const scheduleInput = document.getElementById("schedule-input");
@@ -341,6 +356,29 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !participantsScreen.hidden) closeParticipants();
 });
 
+editDate.addEventListener("click", () => { dateInput.value = window.NEXT_EVENT_DATE; dateStatus.textContent = ""; dateEditor.hidden = false; });
+async function saveEventDate(eventDate) {
+  dateSave.disabled = true; dateStatus.textContent = "Salvando data...";
+  try {
+    const response = await fetch("/api/evento", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventDate})});
+    const data = await response.json(); if (!response.ok) throw new Error(data.error || "Não foi possível salvar a data.");
+    window.location.reload();
+  } catch(error) { dateStatus.textContent = error.message; dateSave.disabled = false; }
+}
+dateSave.addEventListener("click", () => {
+  const selected = dateInput.value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(selected)) { dateStatus.textContent = "Selecione uma data válida."; return; }
+  if (selected < new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"})) { dateStatus.textContent = "A data precisa ser hoje ou futura."; return; }
+  saveEventDate(selected);
+});
+dateReset.addEventListener("click", async () => {
+  dateSave.disabled = true; dateStatus.textContent = "Restaurando agenda automática...";
+  try {
+    const response = await fetch("/api/evento",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventDate:null})});
+    const data = await response.json(); if (!response.ok) throw new Error(data.error || "Não foi possível restaurar.");
+    window.location.reload();
+  } catch(error) { dateStatus.textContent = error.message; dateSave.disabled = false; }
+});
 let scheduleDigits = "";
 function renderScheduleDigits() {
   const digits = scheduleDigits.padStart(4, "0");
