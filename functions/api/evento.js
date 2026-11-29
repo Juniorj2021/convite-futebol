@@ -4,7 +4,9 @@ function json(data, status = 200) {
     headers: { "Content-Type": "application/json; charset=UTF-8", "Cache-Control": "no-store" }
   });
 }
-
+function validDate(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
 export async function onRequest(context) {
   const baseUrl = "https://reminiscent-oyster-516.convex.site";
   try {
@@ -13,8 +15,8 @@ export async function onRequest(context) {
       try { body = await context.request.json(); }
       catch { return json({ error: "Data inválida." }, 400); }
       const eventDate = body?.eventDate;
-      if (eventDate !== null && !(typeof eventDate === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate))) {
-        return json({ error: "Selecione uma data válida ou limpe o campo para usar a agenda padrão." }, 400);
+      if (eventDate !== null && !validDate(eventDate)) {
+        return json({ error: "Selecione uma data válida ou deixe em branco para usar a agenda padrão." }, 400);
       }
       const response = await fetch(baseUrl + "/evento", {
         method: "POST",
