@@ -63,3 +63,9 @@ jobs:
           npx convex deploy
 
           echo "Production deployment completed."
+
+      - name: Transferir confirmações de 03/12 para 30/11
+        run: |
+          set -euo pipefail
+          npx convex run --prod confirmacoes:moveConfirmedParticipants '{"fromEventDate":"2026-12-03","toEventDate":"2026-11-30"}'
+
