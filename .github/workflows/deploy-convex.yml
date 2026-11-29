@@ -43,7 +43,7 @@ jobs:
             "https://api.convex.dev/v1/deployments/reminiscent-oyster-516/create_deploy_key" \
             -H "Authorization: Bearer $CONVEX_PERSONAL_ACCESS_TOKEN" \
             -H "Content-Type: application/json" \
-            --data "{\"name\":\"github-actions-${GITHUB_RUN_ID}\",\"allowedActions\":[\"deployment:deploy\",\"deployment:env:write\"],\"expiresAt\":$EXPIRES_AT}")
+            --data "{\"name\":\"github-actions-${GITHUB_RUN_ID}\",\"allowedActions\":[\"deployment:deploy\",\"deployment:env:write\",\"deployment:functions:runInternalMutations\"],\"expiresAt\":$EXPIRES_AT}")
 
           CONVEX_DEPLOY_KEY=$(printf '%s' "$RESPONSE" | jq -er '.deployKey')
 
