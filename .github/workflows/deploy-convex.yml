@@ -43,13 +43,12 @@ jobs:
             "https://api.convex.dev/v1/deployments/reminiscent-oyster-516/create_deploy_key" \
             -H "Authorization: Bearer $CONVEX_PERSONAL_ACCESS_TOKEN" \
             -H "Content-Type: application/json" \
-            --data "{\"name\":\"github-actions-${GITHUB_RUN_ID}\",\"allowedActions\":[\"deployment:deploy\",\"deployment:env:write\",\"deployment:functions:runInternalMutations\"],\"expiresAt\":$EXPIRES_AT}")
+            --data "{\"name\":\"github-actions-${GITHUB_RUN_ID}\",\"allowedActions\":[\"deployment:deploy\",\"deployment:env:write\"],\"expiresAt\":$EXPIRES_AT}")
 
           CONVEX_DEPLOY_KEY=$(printf '%s' "$RESPONSE" | jq -er '.deployKey')
 
           echo "::add-mask::$CONVEX_DEPLOY_KEY"
           export CONVEX_DEPLOY_KEY
-          echo "CONVEX_DEPLOY_KEY=$CONVEX_DEPLOY_KEY" >> "$GITHUB_ENV"
 
           echo "Temporary production key created successfully."
 
@@ -64,9 +63,4 @@ jobs:
           npx convex deploy
 
           echo "Production deployment completed."
-
-      - name: Transferir confirmações de 03/12 para 30/11
-        run: |
-          set -euo pipefail
-          npx convex run --prod confirmacoes:moveConfirmedParticipants '{"fromEventDate":"2026-12-03","toEventDate":"2026-11-30"}'
 
