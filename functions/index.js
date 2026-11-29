@@ -245,6 +245,8 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
   .foot{font-size:10px;padding-top:8px;padding-bottom:0}
 }
 
+.edit-time{border:0;background:transparent;color:#b7c6d8;box-shadow:none}
+.edit-time:hover,.edit-time:focus{border:0;background:#ffffff0a;outline:none;box-shadow:none}
 /* Ajuste fino: aproveita o espaço sob o status de confirmação no desktop */
 @media (min-width:601px){
   body{min-height:100dvh;height:100dvh;padding:0;overflow-y:hidden}
