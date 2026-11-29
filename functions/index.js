@@ -286,7 +286,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 <div class="detail"><span class="symbol">📍</span><span class="time-line"><strong>Local:</strong><span class="detail-value"><span id="event-location">Campo do Corujão</span><button class="edit-time" id="edit-location" type="button" aria-label="Editar local" title="Editar local">✎</button></span></span></div></div>
 <p class="event-status" id="event-status" role="status" aria-live="polite" hidden></p>
 <section class="schedule-editor" id="location-editor" hidden><p class="schedule-title">Editar local</p><div class="schedule-controls"><input id="location-input" type="text" maxlength="100" placeholder="Informe o local" aria-label="Novo local"><button id="location-save" type="button">SALVAR</button></div><p class="schedule-status" id="location-status" role="status"></p></section>
-<section class="schedule-editor" id="schedule-editor" hidden><p class="schedule-title">Editar horário</p><div class="schedule-controls"><input id="schedule-input" type="text" inputmode="numeric" maxlength="5" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:MM" value="06:00" aria-label="Novo horário no formato 24 horas"><button id="schedule-save" type="button">SALVAR</button></div><p class="schedule-status" id="schedule-status" role="status"></p></section>
+<section class="schedule-editor" id="schedule-editor" hidden><p class="schedule-title">Editar horário</p><div class="schedule-controls"><input id="schedule-input" type="time" step="60" value="06:00" aria-label="Novo horário"><button id="schedule-save" type="button">SALVAR</button></div><p class="schedule-status" id="schedule-status" role="status"></p></section>
 <div class="notice"><strong>ATENÇÃO!</strong><span class="notice-message">Obrigatório o uso do colete ou de camisas nas cores do colete.</span></div>
 <section class="participants" aria-live="polite">
 <p class="count" id="participant-count">Carregando confirmações...</p>
@@ -379,34 +379,6 @@ dateReset.addEventListener("click", async () => {
     window.location.reload();
   } catch(error) { dateStatus.textContent = error.message; dateSave.disabled = false; }
 });
-let scheduleDigits = "";
-function renderScheduleDigits() {
-  const digits = scheduleDigits.padStart(4, "0");
-  scheduleInput.value = digits.slice(0, 2) + ":" + digits.slice(2);
-}
-scheduleInput.addEventListener("keydown", event => {
-  if (/^\d$/.test(event.key)) {
-    event.preventDefault();
-    scheduleDigits = (scheduleDigits + event.key).slice(-4);
-    renderScheduleDigits();
-  } else if (event.key === "Backspace") {
-    event.preventDefault();
-    scheduleDigits = scheduleDigits.slice(0, -1);
-    renderScheduleDigits();
-  } else if (event.key === "Delete") {
-    event.preventDefault();
-    scheduleDigits = "";
-    renderScheduleDigits();
-  } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    event.preventDefault();
-  }
-});
-scheduleInput.addEventListener("paste", event => {
-  event.preventDefault();
-  const pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(-4);
-  scheduleDigits = pasted;
-  renderScheduleDigits();
-});
 editLocation.addEventListener("click", () => {
   locationInput.value = eventLocation.textContent.trim();
   locationStatus.textContent = "";
@@ -440,9 +412,8 @@ locationSave.addEventListener("click", async () => {
   finally { locationSave.disabled = false; }
 });
 editTime.addEventListener("click", () => {
-  scheduleDigits = "";
-  scheduleInput.value = "00:00";
-  scheduleStatus.textContent = "Digite os números da direita para a esquerda. Ex.: 1 = 00:01; 1234 = 12:34.";
+  scheduleInput.value = eventTime.textContent.trim() || "06:00";
+  scheduleStatus.textContent = "Escolha o horário desejado e toque em SALVAR.";
   scheduleEditor.hidden = false;
   scheduleInput.focus();
 });
