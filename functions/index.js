@@ -367,7 +367,7 @@ async function saveEventDate(eventDate) {
 }
 dateSave.addEventListener("click", () => {
   const selected = dateInput.value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(selected)) { dateStatus.textContent = "Selecione uma data válida."; return; }
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(selected)) { dateStatus.textContent = "Selecione uma data válida."; return; }
   if (selected < new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"})) { dateStatus.textContent = "A data precisa ser hoje ou futura."; return; }
   saveEventDate(selected);
 });
