@@ -49,6 +49,7 @@ jobs:
 
           echo "::add-mask::$CONVEX_DEPLOY_KEY"
           export CONVEX_DEPLOY_KEY
+          echo "CONVEX_DEPLOY_KEY=$CONVEX_DEPLOY_KEY" >> "$GITHUB_ENV"
 
           echo "Temporary production key created successfully."
 
