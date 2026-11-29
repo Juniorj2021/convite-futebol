@@ -18,3 +18,13 @@ export const cancelForEvent=internalMutation({args:{eventDate:v.string(),normali
 export const removeExpired=internalMutation({args:{},returns:v.number(),handler:async ctx=>{const now=Date.now(),rows=await ctx.db.query("confirmacoes").take(1000);let removed=0;for(const row of rows){const day=new Date(row.eventDate+"T12:00:00Z").getUTCDay();const setting=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.eq("key","horario:"+row.eventDate)).first();const time=setting?.value??(day===4?"19:00":"06:00");const start=new Date(row.eventDate+"T"+time+":00-03:00").getTime();if(Number.isFinite(start)&&now>=start+5*60*60*1000){await ctx.db.delete(row._id);removed++;}}return removed;}});
 
 export const restoreFromDevelopment=internalMutation({args:{eventDate:v.string(),participants:v.array(v.object({name:v.string(),createdAt:v.number()}))},returns:v.number(),handler:async(ctx,args)=>{let inserted=0;for(const participant of args.participants){const normalizedName=normalizeName(participant.name);const existing=await ctx.db.query("confirmacoes").withIndex("by_eventDate_and_normalizedName",q=>q.eq("eventDate",args.eventDate).eq("normalizedName",normalizedName)).first();if(existing)continue;await ctx.db.insert("confirmacoes",{eventDate:args.eventDate,name:participant.name,normalizedName,createdAt:participant.createdAt,cancellationToken:crypto.randomUUID()});inserted++;}return inserted;}});
+
+export const moveConfirmedParticipants=internalMutation({args:{fromEventDate:v.string(),toEventDate:v.string()},returns:v.object({moved:v.number(),names:v.array(v.string())}),handler:async(ctx,args)=>{
+ const expected=["Danilo","J Junior","Tavares","Vinicios"];
+ const source=await ctx.db.query("confirmacoes").withIndex("by_eventDate",q=>q.eq("eventDate",args.fromEventDate)).collect();
+ const target=await ctx.db.query("confirmacoes").withIndex("by_eventDate",q=>q.eq("eventDate",args.toEventDate)).collect();
+ if(source.length!==expected.length||expected.some(name=>!source.some(row=>row.name===name)))throw new Error("A lista de origem não corresponde às quatro confirmações verificadas; nenhuma alteração foi feita.");
+ if(target.length!==0)throw new Error("A data de destino não está vazia; nenhuma alteração foi feita.");
+ for(const row of source)await ctx.db.patch(row._id,{eventDate:args.toEventDate});
+ return{moved:source.length,names:source.map(row=>row.name).sort()};
+}});
