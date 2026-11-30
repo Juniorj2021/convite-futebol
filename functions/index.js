@@ -291,7 +291,6 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 .remove-confirm-keep{background:#ffffff16;color:#fff;border:1px solid #7890aa}
 .remove-confirm-delete{background:#d95b55;color:#fff;border:1px solid #ffb4a8}
 
-. 
 /* Espaçamento vertical uniforme do status entre detalhes e aviso */
 .details{margin-bottom:10px!important}
 .event-status{margin:0 0 10px!important}
