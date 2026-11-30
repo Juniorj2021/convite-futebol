@@ -1,2 +1,3 @@
 Convite Futebol — versão com sorteio aleatório de times (5 jogadores por equipe) e reservas.
 Correção da função de desfazer sorteio e publicação da interface.
+Botão de desfazer sorteio sempre visível quando há resultado salvo.
