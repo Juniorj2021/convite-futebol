@@ -270,6 +270,17 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 }
 
 /* Confirmação personalizada para exclusão de jogador */
+
+.teams-draw{margin:16px 0 0;background:#b8f34a;color:#102b13}
+.teams-result{margin-top:14px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}
+.teams-result[hidden]{display:none}
+.teams-result h3{margin:0 0 9px;color:#b8f34a;font-size:16px}
+.team-group{padding:10px 0;border-bottom:1px solid #ffffff20}
+.team-group:last-child{border-bottom:0}
+.team-group strong{display:block;margin-bottom:7px;color:#b8f34a}
+.team-members{margin:0;padding-left:22px;display:grid;gap:5px}
+.team-reserves strong{color:#ffd27a}
+
 .remove-confirm-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:#020b18d9;backdrop-filter:blur(5px)}
 .remove-confirm-card{width:min(100%,390px);padding:25px 22px 20px;border:1px solid #7890aa;border-radius:20px;background:linear-gradient(155deg,#17385e,#0b1f39);box-shadow:0 24px 70px #000b;text-align:center;color:#fff}
 .remove-confirm-icon{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border-radius:16px;background:#ffb4a81c;border:1px solid #ffb4a855;font-size:27px}
@@ -297,7 +308,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 <div class="participants-screen" id="participants-screen" hidden>
 <div class="participants-panel" role="dialog" aria-modal="true" aria-labelledby="participants-title">
 <div class="participants-header"><h2 id="participants-title">Jogadores confirmados</h2><button class="participants-close" id="participants-close" type="button" aria-label="Fechar">✕</button></div>
-<ol class="names" id="participant-list"></ol><p class="cancel-status" id="cancel-status" role="status" aria-live="polite"></p>
+<ol class="names" id="participant-list"></ol><button class="teams-draw" id="teams-draw" type="button">⚽ SORTEAR TIMES</button><section class="teams-result" id="teams-result" hidden aria-live="polite"></section><p class="cancel-status" id="cancel-status" role="status" aria-live="polite"></p>
 </div>
 </div>
 <form id="confirm-form">
@@ -318,6 +329,9 @@ const count = document.getElementById("participant-count");
 const eventStatus = document.getElementById("event-status");
 const list = document.getElementById("participant-list");
 const cancelStatus = document.getElementById("cancel-status");
+const teamsDraw = document.getElementById("teams-draw");
+const teamsResult = document.getElementById("teams-result");
+let currentParticipants = [];
 const participantsToggle = document.getElementById("participants-toggle");
 const participantsScreen = document.getElementById("participants-screen");
 const participantsClose = document.getElementById("participants-close");
@@ -450,6 +464,61 @@ scheduleSave.addEventListener("click", async () => {
   } catch (error) { scheduleStatus.textContent = error.message; }
   finally { scheduleSave.disabled = false; }
 });
+
+function teamLetter(index) {
+  let label = "";
+  let n = index + 1;
+  while (n > 0) { n--; label = String.fromCharCode(65 + (n % 26)) + label; n = Math.floor(n / 26); }
+  return label;
+}
+teamsDraw.addEventListener("click", () => {
+  if (!currentParticipants.length) return;
+  const shuffled = currentParticipants.map(person => person.name);
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  teamsResult.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = "RESULTADO DO SORTEIO";
+  teamsResult.appendChild(heading);
+  const fullTeams = Math.floor(shuffled.length / 5);
+  for (let i = 0; i < fullTeams; i++) {
+    const section = document.createElement("section");
+    section.className = "team-group";
+    const title = document.createElement("strong");
+    title.textContent = "TIME " + teamLetter(i);
+    const members = document.createElement("ol");
+    members.className = "team-members";
+    shuffled.slice(i * 5, i * 5 + 5).forEach(name => {
+      const item = document.createElement("li");
+      item.textContent = name;
+      members.appendChild(item);
+    });
+    section.append(title, members);
+    teamsResult.appendChild(section);
+  }
+  const reserveNames = shuffled.slice(fullTeams * 5);
+  if (reserveNames.length) {
+    const section = document.createElement("section");
+    section.className = "team-group team-reserves";
+    const title = document.createElement("strong");
+    title.textContent = "RESERVAS (" + reserveNames.length + ")";
+    const members = document.createElement("ol");
+    members.className = "team-members";
+    reserveNames.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
+    section.append(title, members);
+    teamsResult.appendChild(section);
+  }
+  if (!fullTeams) {
+    const note = document.createElement("p");
+    note.className = "empty";
+    note.textContent = "Ainda não há 5 participantes para formar o primeiro time. Todos ficam como reservas.";
+    teamsResult.appendChild(note);
+  }
+  teamsResult.hidden = false;
+});
+
 function normalizeName(name) {
   return name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
@@ -525,6 +594,10 @@ async function cancelParticipation(name, eventDate, key, cancelButton) {
   }
 }
 function showParticipants(data) {
+  currentParticipants = data.participants || [];
+  teamsDraw.disabled = currentParticipants.length === 0;
+  teamsResult.hidden = true;
+  teamsResult.replaceChildren();
   list.replaceChildren();
   cancelStatus.textContent = "";
   count.textContent = data.total + (data.total === 1 ? " pessoa confirmou presença" : " pessoas confirmaram presença");
