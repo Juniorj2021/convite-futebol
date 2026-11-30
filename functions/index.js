@@ -534,8 +534,8 @@ teamsUndo.addEventListener("click", async () => {
   teamsUndo.disabled = true;
   teamsUndo.textContent = "DESFAZENDO SORTEIO...";
   try {
-    const response = await fetch("/api/sorteio/desfazer", {
-      method: "POST",
+    const response = await fetch("/api/sorteio", {
+      method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE })
     });
