@@ -551,7 +551,7 @@ async function loadSavedDraw() {
   }
 }
 teamsUndo.addEventListener("click", async () => {
-  if (!savedDraw || !hasNewPlayerSinceDraw(savedDraw) || teamsUndo.disabled) return;
+  if (!savedDraw || teamsUndo.disabled) return;
   teamsUndo.disabled = true;
   teamsUndo.textContent = "DESFAZENDO SORTEIO...";
   try {
