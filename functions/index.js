@@ -75,7 +75,7 @@ h1{font-size:clamp(34px,8vw,54px);line-height:.98;margin:0;font-weight:900;lette
 .form-title{font-size:20px;margin:0 0 12px}.name-input{width:100%;padding:16px;border:1px solid #68809b;border-radius:12px;background:#fff;color:#102b4d;font-size:17px;outline:none}.name-input:focus{border-color:#b8f34a;box-shadow:0 0 0 3px #b8f34a33}
 button{width:100%;border:0;cursor:pointer;text-align:center;background:#b8f34a;color:#102b13;font-weight:900;font-size:17px;padding:17px 20px;border-radius:12px;margin-top:12px}
 button:disabled{opacity:.65;cursor:wait}.status{min-height:22px;color:#d7e6f6;font-size:14px;margin:10px 0 0}
-.participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
+.participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.draw-screen{position:fixed;inset:0;z-index:22;background:#041225f5;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.draw-screen[hidden]{display:none}.draw-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:linear-gradient(160deg,#15385f,#102b4d 55%);border:1px solid #ffffff35;border-radius:18px;box-shadow:0 20px 60px #0009}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
 .date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
 #enable-push{background:#d7e8ff;color:#102b4d;border:1px solid #9bb9d8;font-size:13px;padding:11px 14px;margin-top:16px}
 #push-help{color:#b7c6d8;font-size:11px;line-height:1.35;text-align:center;margin:7px 0 0}
@@ -307,8 +307,16 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 <div class="participants-screen" id="participants-screen" hidden>
 <div class="participants-panel" role="dialog" aria-modal="true" aria-labelledby="participants-title">
 <div class="participants-header"><h2 id="participants-title">Jogadores confirmados</h2><button class="participants-close" id="participants-close" type="button" aria-label="Fechar">✕</button></div>
-<ol class="names" id="participant-list"></ol><button class="teams-draw" id="teams-draw" type="button">⚽ SORTEAR TIMES</button><button class="teams-undo" id="teams-undo" type="button" hidden>↩ DESFAZER SORTEIO E REFAZER</button><section class="teams-result" id="teams-result" hidden aria-live="polite"></section><p class="cancel-status" id="cancel-status" role="status" aria-live="polite"></p>
+<ol class="names" id="participant-list"></ol><button class="teams-draw" id="teams-draw" type="button">⚽ SORTEAR TIMES</button><p class="cancel-status" id="cancel-status" role="status" aria-live="polite"></p>
 </div>
+</div>
+<div class="draw-screen" id="draw-screen" hidden>
+  <div class="draw-panel" role="dialog" aria-modal="true" aria-labelledby="draw-title">
+    <div class="participants-header"><h2 id="draw-title">Times sorteados</h2><button class="participants-close" id="draw-close" type="button" aria-label="Voltar">✕</button></div>
+    <section class="teams-result" id="teams-result" hidden aria-live="polite"></section>
+    <button class="draw-back" id="draw-back" type="button">← VOLTAR À LISTA DE JOGADORES</button>
+    <button class="teams-undo" id="teams-undo" type="button" hidden>↩ DESFAZER SORTEIO E REFAZER</button>
+  </div>
 </div>
 <form id="confirm-form">
 <h2 class="form-title">Confirme sua participação</h2>
@@ -331,6 +339,9 @@ const cancelStatus = document.getElementById("cancel-status");
 const teamsDraw = document.getElementById("teams-draw");
 const teamsUndo = document.getElementById("teams-undo");
 const teamsResult = document.getElementById("teams-result");
+const drawScreen = document.getElementById("draw-screen");
+const drawBack = document.getElementById("draw-back");
+const drawClose = document.getElementById("draw-close");
 let currentParticipants = [];
 const participantsToggle = document.getElementById("participants-toggle");
 const participantsScreen = document.getElementById("participants-screen");
@@ -365,6 +376,19 @@ participantsToggle.addEventListener("click", () => {
   participantsToggle.setAttribute("aria-expanded", "true");
 });
 participantsClose.addEventListener("click", closeParticipants);
+function closeDrawScreen() {
+  drawScreen.hidden = true;
+  participantsScreen.hidden = false;
+  participantsToggle.setAttribute("aria-expanded", "true");
+}
+function openDrawScreen() {
+  if (!savedDraw) return;
+  drawScreen.hidden = false;
+  participantsScreen.hidden = true;
+}
+drawBack.addEventListener("click", closeDrawScreen);
+drawClose.addEventListener("click", closeDrawScreen);
+drawScreen.addEventListener("click", event => { if (event.target === drawScreen) closeDrawScreen(); });
 participantsScreen.addEventListener("click", event => {
   if (event.target === participantsScreen) closeParticipants();
 });
@@ -503,13 +527,9 @@ function renderDraw(result) {
     note.textContent = "Ainda não há 5 participantes para formar o primeiro time. Todos ficam como reservas.";
     teamsResult.appendChild(note);
   }
-  const locked = document.createElement("p");
-  locked.className = "draw-locked-note";
-  locked.textContent = "✓ SORTEIO REALIZADO. Este resultado está bloqueado para este jogo.";
-  teamsResult.appendChild(locked);
   teamsResult.hidden = false;
-  teamsDraw.disabled = true;
-  teamsDraw.textContent = "✓ SORTEIO JÁ REALIZADO";
+  teamsDraw.disabled = false;
+  teamsDraw.textContent = "👥 VER SORTEIO";
   teamsUndo.hidden = false;
 }
 async function loadSavedDraw() {
@@ -546,6 +566,9 @@ teamsUndo.addEventListener("click", async () => {
     teamsUndo.hidden = true;
     teamsUndo.disabled = false;
     teamsUndo.textContent = "↩ DESFAZER SORTEIO E REFAZER";
+    drawScreen.hidden = true;
+    participantsScreen.hidden = false;
+    participantsToggle.setAttribute("aria-expanded", "true");
     teamsDraw.disabled = currentParticipants.length === 0;
     teamsDraw.textContent = "⚽ SORTEAR TIMES";
     cancelStatus.textContent = "Sorteio desfeito. Agora é possível sortear novamente com todos os jogadores.";
@@ -557,7 +580,8 @@ teamsUndo.addEventListener("click", async () => {
 });
 
 teamsDraw.addEventListener("click", async () => {
-  if (!currentParticipants.length || savedDraw || teamsDraw.disabled) return;
+  if (savedDraw) { openDrawScreen(); return; }
+  if (!currentParticipants.length || teamsDraw.disabled) return;
   teamsDraw.disabled = true;
   teamsDraw.textContent = "REALIZANDO SORTEIO...";
   try {
@@ -570,6 +594,7 @@ teamsDraw.addEventListener("click", async () => {
     if (!response.ok) throw new Error(data.error || "Não foi possível realizar o sorteio.");
     savedDraw = data.result;
     renderDraw(savedDraw);
+    openDrawScreen();
   } catch (error) {
     teamsDraw.disabled = false;
     teamsDraw.textContent = "⚽ SORTEAR TIMES";
