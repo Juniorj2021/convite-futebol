@@ -69,10 +69,6 @@ export const undoForNewParticipant = internalMutation({
     if (!row) return { undone: false };
     const saved = parseResult(row.value);
     if (!saved) throw new Error("Não foi possível validar o sorteio salvo.");
-    const drawnNames = [...saved.teams.flatMap(team => team.players), ...saved.reserves].map(n => n.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR"));
-    const participants = await ctx.db.query("confirmacoes").withIndex("by_eventDate", q => q.eq("eventDate", args.eventDate)).take(500);
-    const hasNewParticipant = participants.some(p => !drawnNames.includes(p.name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR")));
-    if (!hasNewParticipant) throw new Error("O sorteio só pode ser desfeito quando um novo jogador entrar na lista.");
     await ctx.db.delete(row._id);
     return { undone: true };
   },
