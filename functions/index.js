@@ -179,19 +179,18 @@ button:disabled{opacity:.65;cursor:wait}.status{min-height:22px;color:#d7e6f6;fo
   .hero{min-height:160px}
 }
 
-/* Lista de participantes: visual de lista simples, organizada e compacta */
+/* Lista de participantes: linhas mais compactas e ação de retirada sem contorno */
 .names{display:block;list-style:decimal;padding-left:30px;margin:0}
-.names li{padding:0;border-bottom:1px solid #ffffff20}
-.names li:last-child{border-bottom:0}
+.names li{padding:0;border:0}
 .names li::marker{color:#b8f34a;font-weight:900}
-.participant-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 4px;background:transparent;border:0;border-radius:0}
-.person-name{flex:1 1 auto;min-width:0;font-size:15px;font-weight:700;line-height:1.35}
-.cancel-button{padding:7px 10px;font-size:11px}
+.participant-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:3px 2px;background:transparent;border:0;border-radius:0}
+.person-name{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;line-height:1.2}
+.cancel-button{padding:5px 8px;font-size:11px;border:0;border-radius:6px;background:#ffffff12;color:#ffd2ca}
 @media(max-width:600px){
   .participants-panel{padding:15px}
   .names{padding-left:26px}
-  .participant-row{min-height:43px;padding:7px 3px;gap:8px}
-  .person-name{font-size:14px}
+  .participant-row{min-height:31px;padding:2px 2px;gap:6px}
+  .person-name{font-size:13px}
 }
 @media (min-width:601px) and (max-height:850px){
   body{padding:10px}
