@@ -1,0 +1,1 @@
+Convite Futebol — versão com sorteio aleatório de times (5 jogadores por equipe) e reservas.
