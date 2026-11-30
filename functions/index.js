@@ -271,7 +271,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 
 /* Confirmação personalizada para exclusão de jogador */
 
-.teams-draw{margin:16px 0 0;background:#b8f34a;color:#102b13}
+.teams-draw{margin:16px 0 0;background:#b8f34a;color:#102b13}\n.teams-undo{margin:9px 0 0;background:#d95b55;color:#fff;width:100%}\n.teams-undo[hidden]{display:none}
 .teams-result{margin-top:14px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}
 .teams-result[hidden]{display:none}
 .teams-result h3{margin:0 0 9px;color:#b8f34a;font-size:16px}
@@ -308,7 +308,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 <div class="participants-screen" id="participants-screen" hidden>
 <div class="participants-panel" role="dialog" aria-modal="true" aria-labelledby="participants-title">
 <div class="participants-header"><h2 id="participants-title">Jogadores confirmados</h2><button class="participants-close" id="participants-close" type="button" aria-label="Fechar">✕</button></div>
-<ol class="names" id="participant-list"></ol><button class="teams-draw" id="teams-draw" type="button">⚽ SORTEAR TIMES</button><section class="teams-result" id="teams-result" hidden aria-live="polite"></section><p class="cancel-status" id="cancel-status" role="status" aria-live="polite"></p>
+<ol class="names" id="participant-list"></ol><button class="teams-draw" id="teams-draw" type="button">⚽ SORTEAR TIMES</button><button class="teams-undo" id="teams-undo" type="button" hidden>↩ DESFAZER SORTEIO E REFAZER</button><section class="teams-result" id="teams-result" hidden aria-live="polite"></section><p class="cancel-status" id="cancel-status" role="status" aria-live="polite"></p>
 </div>
 </div>
 <form id="confirm-form">
@@ -330,6 +330,7 @@ const eventStatus = document.getElementById("event-status");
 const list = document.getElementById("participant-list");
 const cancelStatus = document.getElementById("cancel-status");
 const teamsDraw = document.getElementById("teams-draw");
+const teamsUndo = document.getElementById("teams-undo");
 const teamsResult = document.getElementById("teams-result");
 let currentParticipants = [];
 const participantsToggle = document.getElementById("participants-toggle");
@@ -466,6 +467,10 @@ scheduleSave.addEventListener("click", async () => {
 });
 
 let savedDraw = null;
+function hasNewPlayerSinceDraw(result) {
+  const drawn = new Set([...result.teams.flatMap(team => team.players), ...result.reserves].map(normalizeName));
+  return currentParticipants.some(person => !drawn.has(normalizeName(person.name)));
+}
 function renderDraw(result) {
   teamsResult.replaceChildren();
   const heading = document.createElement("h3");
@@ -506,6 +511,7 @@ function renderDraw(result) {
   teamsResult.hidden = false;
   teamsDraw.disabled = true;
   teamsDraw.textContent = "✓ SORTEIO JÁ REALIZADO";
+  teamsUndo.hidden = !hasNewPlayerSinceDraw(result);
 }
 async function loadSavedDraw() {
   try {
@@ -514,6 +520,7 @@ async function loadSavedDraw() {
     if (!response.ok) throw new Error(data.error || "Não foi possível verificar o sorteio.");
     savedDraw = data.result || null;
     teamsDraw.disabled = !!savedDraw || currentParticipants.length === 0;
+    teamsUndo.hidden = !savedDraw || !hasNewPlayerSinceDraw(savedDraw);
     if (savedDraw) renderDraw(savedDraw);
   } catch (error) {
     // Falha de consulta não libera um novo sorteio: a gravação no servidor continua sendo a trava definitiva.
@@ -522,6 +529,34 @@ async function loadSavedDraw() {
     console.error(error);
   }
 }
+teamsUndo.addEventListener("click", async () => {
+  if (!savedDraw || !hasNewPlayerSinceDraw(savedDraw) || teamsUndo.disabled) return;
+  teamsUndo.disabled = true;
+  teamsUndo.textContent = "DESFAZENDO SORTEIO...";
+  try {
+    const response = await fetch("/api/sorteio/desfazer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível desfazer o sorteio.");
+    savedDraw = null;
+    teamsResult.hidden = true;
+    teamsResult.replaceChildren();
+    teamsUndo.hidden = true;
+    teamsUndo.disabled = false;
+    teamsUndo.textContent = "↩ DESFAZER SORTEIO E REFAZER";
+    teamsDraw.disabled = currentParticipants.length === 0;
+    teamsDraw.textContent = "⚽ SORTEAR TIMES";
+    cancelStatus.textContent = "Sorteio desfeito. Agora é possível sortear novamente com todos os jogadores.";
+  } catch (error) {
+    teamsUndo.disabled = false;
+    teamsUndo.textContent = "↩ DESFAZER SORTEIO E REFAZER";
+    cancelStatus.textContent = error.message;
+  }
+});
+
 teamsDraw.addEventListener("click", async () => {
   if (!currentParticipants.length || savedDraw || teamsDraw.disabled) return;
   teamsDraw.disabled = true;
