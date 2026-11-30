@@ -9,7 +9,7 @@ export async function onRequest(context) {
       const response = await fetch(base + "/sorteio?eventDate=" + encodeURIComponent(eventDate || ""));
       return json(await response.json(), response.status);
     }
-    if (context.request.method === "POST" && new URL(context.request.url).pathname.endsWith("/desfazer")) {\n      let body;\n      try { body = await context.request.json(); } catch { return json({ error: "Dados inválidos." }, 400); }\n      const response = await fetch(base + "/sorteio/desfazer", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) });\n      return json(await response.json(), response.status);\n    }\n    if (context.request.method === "POST") {
+    if (context.request.method === "DELETE") {\n      let body;\n      try { body = await context.request.json(); } catch { return json({ error: "Dados inválidos." }, 400); }\n      const response = await fetch(base + "/sorteio/desfazer", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) });\n      return json(await response.json(), response.status);\n    }\n    if (context.request.method === "POST") {
       let body;
       try { body = await context.request.json(); } catch { return json({ error: "Dados inválidos." }, 400); }
       const response = await fetch(base + "/sorteio", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) });
