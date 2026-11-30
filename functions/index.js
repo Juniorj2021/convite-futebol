@@ -511,7 +511,7 @@ function renderDraw(result) {
   teamsResult.hidden = false;
   teamsDraw.disabled = true;
   teamsDraw.textContent = "✓ SORTEIO JÁ REALIZADO";
-  teamsUndo.hidden = !hasNewPlayerSinceDraw(result);
+  teamsUndo.hidden = false;
 }
 async function loadSavedDraw() {
   try {
@@ -520,7 +520,7 @@ async function loadSavedDraw() {
     if (!response.ok) throw new Error(data.error || "Não foi possível verificar o sorteio.");
     savedDraw = data.result || null;
     teamsDraw.disabled = !!savedDraw || currentParticipants.length === 0;
-    teamsUndo.hidden = !savedDraw || !hasNewPlayerSinceDraw(savedDraw);
+    teamsUndo.hidden = !savedDraw;
     if (savedDraw) renderDraw(savedDraw);
   } catch (error) {
     // Falha de consulta não libera um novo sorteio: a gravação no servidor continua sendo a trava definitiva.
