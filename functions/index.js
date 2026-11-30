@@ -393,7 +393,9 @@ participantsScreen.addEventListener("click", event => {
   if (event.target === participantsScreen) closeParticipants();
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !participantsScreen.hidden) closeParticipants();
+  if (event.key !== "Escape") return;
+  if (!drawScreen.hidden) closeDrawScreen();
+  else if (!participantsScreen.hidden) closeParticipants();
 });
 
 editDate.addEventListener("click", () => { dateInput.value = window.NEXT_EVENT_DATE; dateStatus.textContent = ""; dateEditor.hidden = false; });
