@@ -465,58 +465,82 @@ scheduleSave.addEventListener("click", async () => {
   finally { scheduleSave.disabled = false; }
 });
 
-function teamLetter(index) {
-  let label = "";
-  let n = index + 1;
-  while (n > 0) { n--; label = String.fromCharCode(65 + (n % 26)) + label; n = Math.floor(n / 26); }
-  return label;
-}
-teamsDraw.addEventListener("click", () => {
-  if (!currentParticipants.length) return;
-  const shuffled = currentParticipants.map(person => person.name);
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
+let savedDraw = null;
+function renderDraw(result) {
   teamsResult.replaceChildren();
   const heading = document.createElement("h3");
   heading.textContent = "RESULTADO DO SORTEIO";
   teamsResult.appendChild(heading);
-  const fullTeams = Math.floor(shuffled.length / 5);
-  for (let i = 0; i < fullTeams; i++) {
+  result.teams.forEach(team => {
     const section = document.createElement("section");
     section.className = "team-group";
     const title = document.createElement("strong");
-    title.textContent = "TIME " + teamLetter(i);
+    title.textContent = team.name;
     const members = document.createElement("ol");
     members.className = "team-members";
-    shuffled.slice(i * 5, i * 5 + 5).forEach(name => {
-      const item = document.createElement("li");
-      item.textContent = name;
-      members.appendChild(item);
-    });
+    team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
     section.append(title, members);
     teamsResult.appendChild(section);
-  }
-  const reserveNames = shuffled.slice(fullTeams * 5);
-  if (reserveNames.length) {
+  });
+  if (result.reserves.length) {
     const section = document.createElement("section");
     section.className = "team-group team-reserves";
     const title = document.createElement("strong");
-    title.textContent = "RESERVAS (" + reserveNames.length + ")";
+    title.textContent = "RESERVAS (" + result.reserves.length + ")";
     const members = document.createElement("ol");
     members.className = "team-members";
-    reserveNames.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
+    result.reserves.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
     section.append(title, members);
     teamsResult.appendChild(section);
   }
-  if (!fullTeams) {
+  if (!result.teams.length) {
     const note = document.createElement("p");
     note.className = "empty";
     note.textContent = "Ainda não há 5 participantes para formar o primeiro time. Todos ficam como reservas.";
     teamsResult.appendChild(note);
   }
+  const locked = document.createElement("p");
+  locked.className = "draw-locked-note";
+  locked.textContent = "✓ SORTEIO REALIZADO. Este resultado está bloqueado para este jogo.";
+  teamsResult.appendChild(locked);
   teamsResult.hidden = false;
+  teamsDraw.disabled = true;
+  teamsDraw.textContent = "✓ SORTEIO JÁ REALIZADO";
+}
+async function loadSavedDraw() {
+  try {
+    const response = await fetch("/api/sorteio?eventDate=" + encodeURIComponent(window.NEXT_EVENT_DATE), { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível verificar o sorteio.");
+    savedDraw = data.result || null;
+    teamsDraw.disabled = !!savedDraw || currentParticipants.length === 0;
+    if (savedDraw) renderDraw(savedDraw);
+  } catch (error) {
+    // Falha de consulta não libera um novo sorteio: a gravação no servidor continua sendo a trava definitiva.
+    teamsDraw.disabled = true;
+    teamsDraw.textContent = "VERIFICANDO SORTEIO...";
+    console.error(error);
+  }
+}
+teamsDraw.addEventListener("click", async () => {
+  if (!currentParticipants.length || savedDraw || teamsDraw.disabled) return;
+  teamsDraw.disabled = true;
+  teamsDraw.textContent = "REALIZANDO SORTEIO...";
+  try {
+    const response = await fetch("/api/sorteio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível realizar o sorteio.");
+    savedDraw = data.result;
+    renderDraw(savedDraw);
+  } catch (error) {
+    teamsDraw.disabled = false;
+    teamsDraw.textContent = "⚽ SORTEAR TIMES";
+    cancelStatus.textContent = error.message;
+  }
 });
 
 function normalizeName(name) {
@@ -595,9 +619,8 @@ async function cancelParticipation(name, eventDate, key, cancelButton) {
 }
 function showParticipants(data) {
   currentParticipants = data.participants || [];
-  teamsDraw.disabled = currentParticipants.length === 0;
-  teamsResult.hidden = true;
-  teamsResult.replaceChildren();
+  teamsDraw.disabled = !!savedDraw || currentParticipants.length === 0;
+  if (savedDraw) renderDraw(savedDraw);
   list.replaceChildren();
   cancelStatus.textContent = "";
   count.textContent = data.total + (data.total === 1 ? " pessoa confirmou presença" : " pessoas confirmaram presença");
@@ -651,6 +674,7 @@ async function loadParticipants() {
     if (!response.ok) throw new Error(data.error || "Não foi possível carregar a lista.");
     if (data.eventDate && data.eventDate !== window.NEXT_EVENT_DATE) { window.location.reload(); return; }
     showParticipants(data);
+    await loadSavedDraw();
   } catch (error) {
     count.textContent = "Não foi possível carregar as confirmações.";
     status.textContent = error.message;
