@@ -3,3 +3,4 @@ Correção da função de desfazer sorteio e publicação da interface.
 Botão de desfazer sorteio sempre visível quando há resultado salvo.
 Lista de participantes mais compacta e botão retirar sem borda.
 Tela exclusiva para visualizar os times sorteados; botão muda para VER SORTEIO após o sorteio.
+Tela de sorteio com retorno por botão e tecla Esc.
