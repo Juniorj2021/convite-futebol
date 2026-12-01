@@ -359,16 +359,16 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 /* Canal exclusivo de jogos */
 #games-button{width:100%;margin:10px 0 0;background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#082f49;font-weight:900;letter-spacing:.5px}
-#games-screen{position:fixed;inset:0;z-index:11000;display:flex;flex-direction:column;background:#041225;padding:clamp(10px,3vw,24px);overflow:auto}
+#games-screen{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020b18b8;backdrop-filter:blur(3px)}
 #games-screen[hidden]{display:none}
-.games-header{width:min(100%,1100px);margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.games-title{margin:0;color:#fff;font-size:clamp(19px,4vw,26px);font-weight:900;letter-spacing:.5px}
-#games-close{width:auto;min-width:42px;margin:0;padding:10px 14px;background:#ffffff18;color:#fff;border:1px solid #7890aa;font-size:14px}
-.games-player-wrap{width:min(100%,1100px);margin:auto;display:flex;flex-direction:column;gap:10px}
-.games-video-frame{width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 150px);background:#000;border:1px solid #ffffff25;border-radius:14px;overflow:hidden;display:grid;place-items:center}
-#games-video{display:block;width:100%;height:100%;max-height:calc(100dvh - 150px);background:#000;object-fit:contain}
-#games-status{margin:0;min-height:20px;text-align:center;color:#c4d2e1;font-size:13px}
-@media(max-width:600px){#games-screen{padding:12px 10px}.games-header{margin-bottom:10px}.games-video-frame{border-radius:9px;aspect-ratio:16/9;max-height:none}#games-video{max-height:none}}
+.games-player-wrap{width:min(92vw,760px);margin:0;padding:12px;background:linear-gradient(145deg,#15385f,#071a33);border:1px solid #ffffff45;border-radius:16px;box-shadow:0 18px 60px #000b;display:flex;flex-direction:column;gap:9px}
+.games-header{width:100%;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.games-title{margin:0;color:#fff;font-size:16px;font-weight:900;letter-spacing:.5px}
+#games-close{width:auto;min-width:38px;margin:0;padding:7px 11px;background:#ffffff18;color:#fff;border:1px solid #7890aa;font-size:12px}
+.games-video-frame{width:100%;aspect-ratio:16/9;max-height:70dvh;background:#000;border:1px solid #ffffff25;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+#games-video{display:block;width:100%;height:100%;max-height:70dvh;background:#000;object-fit:contain}
+#games-status{margin:0;min-height:18px;text-align:center;color:#c4d2e1;font-size:12px}
+@media(max-width:600px){#games-screen{padding:12px}.games-player-wrap{width:min(96vw,560px);padding:9px;border-radius:13px}.games-header{margin-bottom:0}.games-video-frame{border-radius:8px;max-height:55dvh}#games-video{max-height:55dvh}}
 
 
 /* Acesso ao canal integrado à imagem principal */
@@ -449,9 +449,6 @@ let gamesPlayer = null;
 function closeGamesScreen() {
   gamesScreen.hidden = true;
   if (gamesPlayer) {
-    gamesPlayer.pause();
-    gamesPlayer.unload();
-    gamesPlayer.detachMediaElement();
     gamesPlayer.destroy();
     gamesPlayer = null;
   }
@@ -462,9 +459,30 @@ function closeGamesScreen() {
 }
 
 gamesButton.addEventListener("click", () => {
-  // Abre o canal diretamente no navegador, sem passar pelo player/proxy HLS interno.
-  const opened = window.open("/api/canal-direto", "_blank", "noopener,noreferrer");
-  if (!opened) window.location.href = "/api/canal-direto";
+  gamesScreen.hidden = false;
+  gamesStatus.textContent = "Conectando à transmissão...";
+  const streamUrl = "/api/canal-direto";
+  if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
+    gamesVideo.src = streamUrl;
+    gamesVideo.play().catch(() => {
+      gamesStatus.textContent = "Toque no botão de reprodução para iniciar.";
+    });
+  } else if (window.Hls && Hls.isSupported()) {
+    gamesPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
+    gamesPlayer.loadSource(streamUrl);
+    gamesPlayer.attachMedia(gamesVideo);
+    gamesPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+      gamesStatus.textContent = "Transmissão carregada.";
+      gamesVideo.play().catch(() => {
+        gamesStatus.textContent = "Toque no botão de reprodução para iniciar.";
+      });
+    });
+    gamesPlayer.on(Hls.Events.ERROR, (_event, data) => {
+      if (data.fatal) gamesStatus.textContent = "Não foi possível reproduzir aqui. O provedor pode bloquear a reprodução incorporada.";
+    });
+  } else {
+    gamesStatus.textContent = "Este navegador não oferece suporte à reprodução desta transmissão.";
+  }
 });
 gamesClose.addEventListener("click", closeGamesScreen);
 document.addEventListener("keydown", event => {
