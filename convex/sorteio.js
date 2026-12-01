@@ -18,6 +18,7 @@ const resultValidator = v.object({
 });
 
 function keyFor(eventDate) { return "sorteio:" + eventDate; }
+function arrivalsKey(eventDate) { return "chegadas:" + eventDate; }
 function normalizeName(name) {
   return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
@@ -52,6 +53,38 @@ export const getForEvent = internalQuery({
   },
 });
 
+
+export const getArrivalsForEvent = internalQuery({
+  args: { eventDate: v.string() },
+  returns: v.array(v.string()),
+  handler: async (ctx, args) => {
+    const row = await ctx.db.query("configuracoes").withIndex("by_key", q => q.eq("key", arrivalsKey(args.eventDate))).first();
+    try { const value = JSON.parse(row?.value || "[]"); return Array.isArray(value) ? value.filter(x => typeof x === "string") : []; } catch { return []; }
+  },
+});
+
+export const setArrivalForEvent = internalMutation({
+  args: { eventDate: v.string(), name: v.string(), arrived: v.boolean() },
+  returns: v.object({ arrived: v.boolean(), arrivals: v.array(v.string()) }),
+  handler: async (ctx, args) => {
+    const normalized = normalizeName(args.name);
+    const participant = await ctx.db.query("confirmacoes")
+      .withIndex("by_eventDate_and_normalizedName", q => q.eq("eventDate", args.eventDate).eq("normalizedName", normalized)).first();
+    if (!participant) throw new Error("Este jogador não está mais na lista de confirmados.");
+    const key = arrivalsKey(args.eventDate);
+    const row = await ctx.db.query("configuracoes").withIndex("by_key", q => q.eq("key", key)).first();
+    let arrivals = [];
+    try { const value = JSON.parse(row?.value || "[]"); if (Array.isArray(value)) arrivals = value.filter(x => typeof x === "string"); } catch {}
+    const byName = new Map(arrivals.map(name => [normalizeName(name), name]));
+    if (args.arrived) byName.set(normalized, participant.name);
+    else byName.delete(normalized);
+    arrivals = [...byName.values()];
+    if (row) await ctx.db.patch(row._id, { value: JSON.stringify(arrivals) });
+    else await ctx.db.insert("configuracoes", { key, value: JSON.stringify(arrivals) });
+    return { arrived: args.arrived, arrivals };
+  },
+});
+
 export const drawForEvent = internalMutation({
   args: { eventDate: v.string() },
   returns: v.object({ created: v.boolean(), result: resultValidator }),
@@ -65,17 +98,21 @@ export const drawForEvent = internalMutation({
     const participants = await ctx.db.query("confirmacoes")
       .withIndex("by_eventDate", q => q.eq("eventDate", args.eventDate))
       .take(500);
+    const arrivalRow = await ctx.db.query("configuracoes").withIndex("by_key", q => q.eq("key", arrivalsKey(args.eventDate))).first();
+    let arrivalNames = [];
+    try { const value = JSON.parse(arrivalRow?.value || "[]"); if (Array.isArray(value)) arrivalNames = value; } catch {}
+    const arrived = new Set(arrivalNames.filter(name => typeof name === "string").map(normalizeName));
     const alreadyDrawn = new Set([
       ...saved.teams.flatMap(team => team.players),
       ...saved.reserves,
     ].map(normalizeName));
     const names = participants
-      .filter(person => !alreadyDrawn.has(normalizeName(person.name)))
+      .filter(person => arrived.has(normalizeName(person.name)) && !alreadyDrawn.has(normalizeName(person.name)))
       .map(person => person.name);
 
     if (!names.length) {
-      if (saved.batches.length) throw new Error("Ainda não chegaram novos jogadores para realizar outro sorteio.");
-      throw new Error("Não há participantes confirmados para sortear.");
+      if (saved.batches.length) throw new Error("Ainda não há novos jogadores marcados como chegados ao campo.");
+      throw new Error("Marque quem já chegou ao campo antes de realizar o sorteio.");
     }
 
     for (let i = names.length - 1; i > 0; i--) {
