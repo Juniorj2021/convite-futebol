@@ -303,8 +303,8 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 .arrival-control span{cursor:pointer}
 .arrival-count{color:#b8f34a;font-size:12px;font-weight:800;margin:0 0 10px}
 @media(max-width:600px){.arrival-control{font-size:10px;gap:4px}.arrival-control input{width:16px;height:16px}}
-/* Botão como último elemento do quadro: sem espaço sobrando abaixo dele */
-.participants-panel{display:block;min-height:0;padding-bottom:4px!important}
+/* Botão próximo à borda inferior, com respiro visual */
+.participants-panel{display:block;min-height:0;padding-bottom:14px!important}
 .participants-panel .cancel-status{min-height:0;margin:8px 0 0}
 .participants-panel .cancel-status:empty{display:none}
 .participants-panel .teams-draw{display:block;margin:28px 0 0!important}
