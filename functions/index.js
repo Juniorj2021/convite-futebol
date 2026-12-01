@@ -416,10 +416,78 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 const gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
+
 function openGamesPlayer() {
-  // Abre a transmissão na mesma aba, evitando a troca visual para uma nova guia.
-  // O navegador continua usando seu reprodutor e seus controles nativos.
-  window.location.assign(gamesStreamUrl);
+  if (document.getElementById("games-player-overlay")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "games-player-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-label", "Reprodutor dos jogos");
+  Object.assign(overlay.style, {
+    position: "fixed", inset: "0", zIndex: "9999",
+    display: "flex", alignItems: "center", justifyContent: "center",
+    padding: "18px", background: "rgba(2,10,22,.88)"
+  });
+
+  const panel = document.createElement("div");
+  Object.assign(panel.style, {
+    position: "relative", width: "min(100%, 760px)",
+    background: "#000", borderRadius: "14px", overflow: "hidden",
+    boxShadow: "0 18px 55px rgba(0,0,0,.55)"
+  });
+
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "FECHAR";
+  close.setAttribute("aria-label", "Fechar reprodutor");
+  Object.assign(close.style, {
+    display: "block", width: "100%", margin: "0", padding: "10px",
+    border: "0", borderRadius: "0", background: "#102b4d",
+    color: "#fff", fontSize: "12px", fontWeight: "800"
+  });
+
+  const video = document.createElement("video");
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  video.setAttribute("controls", "");
+  video.setAttribute("autoplay", "");
+  video.disablePictureInPicture = false;
+  video.controls = true;
+  video.playsInline = true;
+  video.src = gamesStreamUrl;
+  Object.assign(video.style, {
+    display: "block", width: "100%", maxHeight: "72vh",
+    aspectRatio: "16 / 9", background: "#000", objectFit: "contain"
+  });
+
+  close.addEventListener("click", () => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    overlay.remove();
+  });
+
+  video.addEventListener("error", () => {
+    // Se o navegador não conseguir reproduzir HLS incorporado, preserva
+    // o caminho direto que já foi confirmado como funcional.
+    window.location.assign(gamesStreamUrl);
+  }, { once: true });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && typeof video.webkitSetPresentationMode === "function") {
+      try { video.webkitSetPresentationMode("picture-in-picture"); } catch {}
+    }
+  });
+
+  panel.append(video, close);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+
+  const playback = video.play();
+  if (playback && typeof playback.catch === "function") {
+    playback.catch(() => window.location.assign(gamesStreamUrl));
+  }
 }
 
 gamesButton.addEventListener("click", openGamesPlayer);
