@@ -5,3 +5,4 @@ Lista de participantes mais compacta e botão retirar sem borda.
 Tela exclusiva para visualizar os times sorteados; botão muda para VER SORTEIO após o sorteio.
 Tela de sorteio com retorno por botão e tecla Esc.
 Ajuste de espaçamento igual acima e abaixo do status de futebol confirmado em celular e desktop.
+Sorteio incremental por chegada: novos jogadores formam novos times incompletos ou completos, sem alterar os anteriores.
