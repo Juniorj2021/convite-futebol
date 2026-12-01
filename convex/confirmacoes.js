@@ -14,7 +14,7 @@ export const addForEvent=internalMutation({args:{eventDate:v.string(),name:v.str
  }
  return{duplicate:false,participant:{name:args.name,createdAt},cancellationToken:args.cancellationToken};
 }});
-export const cancelForEvent=internalMutation({args:{eventDate:v.string(),normalizedName:v.string(),name:v.string(),cancellationToken:v.optional(v.string())},returns:v.boolean(),handler:async(ctx,args)=>{const row=await ctx.db.query("confirmacoes").withIndex("by_eventDate_and_normalizedName",q=>q.eq("eventDate",args.eventDate).eq("normalizedName",args.normalizedName)).first();if(!row)return false;await ctx.db.delete(row._id);await ctx.scheduler.runAfter(0,internal.push.sendNotification,{title:"↩️ Jogador saiu da lista",body:args.name+" retirou seu nome da lista de confirmados.",kind:"player-removed",url:"/"});return true;}});
+export const cancelForEvent=internalMutation({args:{eventDate:v.string(),normalizedName:v.string(),name:v.string(),cancellationToken:v.optional(v.string())},returns:v.boolean(),handler:async(ctx,args)=>{const row=await ctx.db.query("confirmacoes").withIndex("by_eventDate_and_normalizedName",q=>q.eq("eventDate",args.eventDate).eq("normalizedName",args.normalizedName)).first();if(!row)return false;await ctx.db.delete(row._id);const arrivalKey="chegadas:"+args.eventDate;const arrivalRow=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.eq("key",arrivalKey)).first();if(arrivalRow){let arrivals=[];try{const parsed=JSON.parse(arrivalRow.value);if(Array.isArray(parsed))arrivals=parsed.filter(name=>typeof name==="string"&&name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pt-BR")!==args.normalizedName);}catch{}await ctx.db.patch(arrivalRow._id,{value:JSON.stringify(arrivals)});}await ctx.scheduler.runAfter(0,internal.push.sendNotification,{title:"↩️ Jogador saiu da lista",body:args.name+" retirou seu nome da lista de confirmados.",kind:"player-removed",url:"/"});return true;}});
 export const removeExpired=internalMutation({args:{},returns:v.number(),handler:async ctx=>{
  const now=Date.now();
  const settings=await ctx.db.query("configuracoes").collect();
@@ -27,8 +27,9 @@ export const removeExpired=internalMutation({args:{},returns:v.number(),handler:
  // Apaga o resultado do sorteio no mesmo prazo da limpeza do jogo (5h após o horário marcado),
  // mesmo que a lista de confirmações já esteja vazia.
  for(const row of settings){
-  if(!row.key.startsWith("sorteio:"))continue;
-  const eventDate=row.key.slice("sorteio:".length);
+  const prefix=row.key.startsWith("sorteio:")?"sorteio:":row.key.startsWith("chegadas:")?"chegadas:":null;
+  if(!prefix)continue;
+  const eventDate=row.key.slice(prefix.length);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(eventDate))continue;
   const time=await timeFor(eventDate);
   const start=new Date(eventDate+"T"+time+":00-03:00").getTime();
