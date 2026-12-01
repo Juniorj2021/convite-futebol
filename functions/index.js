@@ -428,9 +428,11 @@ const gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
 let gamesHls = null;
 let gamesOverlay = null;
+let gamesEscapeHandler = null;
 
 function closeGamesPlayer() {
   if (!gamesOverlay) return;
+  if (gamesEscapeHandler) { document.removeEventListener("keydown", gamesEscapeHandler); gamesEscapeHandler = null; }
   const video = gamesOverlay.querySelector("video");
   if (gamesHls) { gamesHls.destroy(); gamesHls = null; }
   if (video) { video.pause(); video.removeAttribute("src"); video.load(); }
@@ -459,13 +461,14 @@ function openGamesPlayer() {
   const close = gamesOverlay.querySelector(".games-close");
   close.addEventListener("click", closeGamesPlayer);
   gamesOverlay.addEventListener("click", event => { if (event.target === gamesOverlay) closeGamesPlayer(); });
-  document.addEventListener("keydown", onGamesEscape);
   function onGamesEscape(event) {
     if (event.key === "Escape" && gamesOverlay) {
       document.removeEventListener("keydown", onGamesEscape);
       closeGamesPlayer();
     }
   }
+  gamesEscapeHandler = onGamesEscape;
+  document.addEventListener("keydown", gamesEscapeHandler);
   video.addEventListener("playing", () => { message.hidden = true; });
   video.addEventListener("error", () => {
     message.hidden = false;
