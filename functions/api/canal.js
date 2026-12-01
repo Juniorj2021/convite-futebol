@@ -31,7 +31,7 @@ export async function onRequest(context) {
     const target = upstreamUrl(config);
     const upstream = await fetch(target.toString(), {
       method: context.request.method,
-      headers: { "Accept": "application/vnd.apple.mpegurl, application/x-mpegURL, */*", "User-Agent": "VLC/3.0.20 LibVLC/3.0.20" },
+      headers: { "Accept": "application/vnd.apple.mpegurl, application/x-mpegURL, */*", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
       redirect: "follow"
     });
     if (!upstream.ok) return jsonError("O provedor recusou ou não disponibilizou a transmissão (" + upstream.status + ").", 502);
