@@ -433,6 +433,7 @@ dateReset.addEventListener("click", async () => {
   try {
     const response = await fetch("/api/evento",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventDate:null})});
     const data = await response.json(); if (!response.ok) throw new Error(data.error || "Não foi possível restaurar.");
+    try { sessionStorage.setItem("restore-automatic-schedule", "1"); } catch {}
     window.location.reload();
   } catch(error) { dateStatus.textContent = error.message; dateSave.disabled = false; }
 });
@@ -476,7 +477,20 @@ editTime.addEventListener("click", () => {
 });
 async function loadSchedule() {
   try {
-    const response = await fetch("/api/horario?eventDate=" + encodeURIComponent(window.NEXT_EVENT_DATE), { cache: "no-store" });
+    let response;
+    let resetAutomatic = false;
+    try {
+      resetAutomatic = sessionStorage.getItem("restore-automatic-schedule") === "1";
+      if (resetAutomatic) sessionStorage.removeItem("restore-automatic-schedule");
+    } catch {}
+    if (resetAutomatic) {
+      response = await fetch("/api/horario", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE, resetAutomatic: true })
+      });
+    } else {
+      response = await fetch("/api/horario?eventDate=" + encodeURIComponent(window.NEXT_EVENT_DATE), { cache: "no-store" });
+    }
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Não foi possível carregar o horário.");
     eventTime.textContent = data.time;
