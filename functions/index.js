@@ -479,8 +479,15 @@ function closeGamesScreen() {
 gamesButton.addEventListener("click", () => {
   const width = 480;
   const height = 320;
-  const left = Math.max(0, Math.round((window.screen.availWidth - width) / 2));
-  const top = Math.max(0, Math.round((window.screen.availHeight - height) / 2));
+  // Centraliza a janela em relação à janela do app que abriu o canal.
+  const screenLeft = Number.isFinite(window.screen.availLeft) ? window.screen.availLeft : 0;
+  const screenTop = Number.isFinite(window.screen.availTop) ? window.screen.availTop : 0;
+  const screenRight = screenLeft + window.screen.availWidth;
+  const screenBottom = screenTop + window.screen.availHeight;
+  const centeredLeft = window.screenX + (window.outerWidth - width) / 2;
+  const centeredTop = window.screenY + (window.outerHeight - height) / 2;
+  const left = Math.round(Math.min(Math.max(centeredLeft, screenLeft), screenRight - width));
+  const top = Math.round(Math.min(Math.max(centeredTop, screenTop), screenBottom - height));
   const features = "popup=yes,width=" + width + ",height=" + height +
     ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=yes";
   window.open(gamesStreamUrl, "jogosDoDia", features);
