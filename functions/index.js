@@ -417,13 +417,9 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 const gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
 function openGamesPlayer() {
-  // No iPhone, deixa o Chrome abrir a transmissão diretamente no reprodutor nativo.
-  // Não tenta reproduzir HLS dentro de um player personalizado.
-  const directLink = document.createElement("a");
-  directLink.href = gamesStreamUrl;
-  directLink.target = "_blank";
-  directLink.rel = "noopener noreferrer";
-  directLink.click();
+  // Abre a transmissão na mesma aba, evitando a troca visual para uma nova guia.
+  // O navegador continua usando seu reprodutor e seus controles nativos.
+  window.location.assign(gamesStreamUrl);
 }
 
 gamesButton.addEventListener("click", openGamesPlayer);
