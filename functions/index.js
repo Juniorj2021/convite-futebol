@@ -383,6 +383,8 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 .games-video,.games-frame{display:block;width:100%;height:min(68vh,430px);max-height:min(68vh,430px);aspect-ratio:16/9;background:#000;object-fit:contain;border:0}
 .games-message{margin:0;padding:10px 14px;color:#d7e6f6;text-align:center;font-size:13px}
 .games-message[hidden]{display:none}
+.games-direct-link{display:block;width:max-content;max-width:calc(100% - 28px);margin:12px auto 16px;padding:12px 20px;border-radius:10px;background:#b8f34a;color:#102b4d;font-weight:800;text-align:center;text-decoration:none;letter-spacing:.4px}
+.games-direct-link:active{transform:scale(.98)}
 @media(max-width:600px){
  .games-overlay{padding:14px;align-items:center}
  .games-panel{width:min(100%,520px);border-radius:14px}
@@ -475,20 +477,17 @@ function openGamesPlayer() {
   video.addEventListener("error", () => {
     const mediaError = video.error;
     const errorCode = mediaError ? mediaError.code : 0;
-    if (errorCode === 4 && !video.dataset.nativeFrameTried) {
-      video.dataset.nativeFrameTried = "1";
+    if (errorCode === 4 && !video.dataset.directOpenShown) {
+      video.dataset.directOpenShown = "1";
       message.hidden = false;
-      message.textContent = "Tentando abrir a transmissão pelo visualizador nativo…";
-      const frame = document.createElement("iframe");
-      frame.className = "games-frame";
-      frame.title = "Transmissão Jogos do Dia";
-      frame.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
-      frame.setAttribute("allowfullscreen", "");
-      frame.setAttribute("playsinline", "");
-      frame.referrerPolicy = "no-referrer";
-      frame.src = gamesStreamUrl;
-      frame.addEventListener("load", () => { message.hidden = true; });
-      video.replaceWith(frame);
+      message.textContent = "O iPhone não aceitou a reprodução dentro do aplicativo. Toque abaixo para abrir a transmissão no reprodutor do navegador.";
+      const directLink = document.createElement("a");
+      directLink.className = "games-direct-link";
+      directLink.href = gamesStreamUrl;
+      directLink.target = "_blank";
+      directLink.rel = "noopener noreferrer";
+      directLink.textContent = "ABRIR TRANSMISSÃO";
+      video.insertAdjacentElement("afterend", directLink);
       return;
     }
     message.hidden = false;
