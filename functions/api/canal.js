@@ -1,84 +1,67 @@
 function jsonError(message, status) {
   return new Response(JSON.stringify({ error: message }), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=UTF-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff"
-    }
+    headers: { "Content-Type": "application/json; charset=UTF-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
   });
 }
 
+function getConfig(env) {
+  const { CANAL_SERVER_URL: server, CANAL_USERNAME: username, CANAL_PASSWORD: password } = env;
+  if (!server || !username || !password) throw new Error("Configuração de acesso do canal incompleta no servidor.");
+  const base = new URL(server);
+  if (!["http:", "https:"].includes(base.protocol) || !base.hostname || base.username || base.password || base.search || base.hash) {
+    throw new Error("Endereço do servidor do canal inválido.");
+  }
+  return { base, username, password, basePath: base.pathname.replace(/\/$/, "") };
+}
+
+function upstreamUrl(config) {
+  const target = new URL("/live/" + encodeURIComponent(config.username) + "/" + encodeURIComponent(config.password) + "/1008.m3u8", config.base.origin);
+  if (config.basePath) target.pathname = config.basePath + target.pathname;
+  return target;
+}
+
 export async function onRequest(context) {
-  if (!["GET", "HEAD"].includes(context.request.method)) {
-    return jsonError("Método não permitido.", 405);
-  }
-
-  // Credenciais Xtream ficam somente nos Secrets de produção da Cloudflare.
-  const server = context.env.CANAL_SERVER_URL;
-  const username = context.env.CANAL_USERNAME;
-  const password = context.env.CANAL_PASSWORD;
-
-  if (!server || !username || !password) {
-    return jsonError("Configuração de acesso do canal incompleta no servidor.", 503);
-  }
-
-  let base;
-  try {
-    base = new URL(server);
-  } catch {
-    return jsonError("Endereço do servidor do canal inválido.", 500);
-  }
-
-  if (!["http:", "https:"].includes(base.protocol) || !base.hostname ||
-      base.username || base.password || base.search || base.hash) {
-    return jsonError("Endereço do servidor do canal inválido.", 500);
-  }
-
-  // Identificador 1008 corresponde ao canal Jogos do dia já integrado.
-  const target = new URL(
-    "/live/" + encodeURIComponent(username) + "/" +
-    encodeURIComponent(password) + "/1008.ts",
-    base.origin
-  );
-
-  // Preserva eventual subdiretório informado no endereço-base.
-  const basePath = base.pathname.replace(/\/$/, "");
-  if (basePath) target.pathname = basePath + target.pathname;
+  if (!["GET", "HEAD"].includes(context.request.method)) return jsonError("Método não permitido.", 405);
+  let config;
+  try { config = getConfig(context.env); }
+  catch (error) { return jsonError(error.message, 503); }
 
   try {
-    const headers = new Headers({
-      "Accept": "video/mp2t, application/octet-stream, */*",
-      "User-Agent": "VLC/3.0.20 LibVLC/3.0.20"
-    });
-    const range = context.request.headers.get("Range");
-    if (range) headers.set("Range", range);
-
+    const target = upstreamUrl(config);
     const upstream = await fetch(target.toString(), {
       method: context.request.method,
-      headers,
+      headers: { "Accept": "application/vnd.apple.mpegurl, application/x-mpegURL, */*", "User-Agent": "VLC/3.0.20 LibVLC/3.0.20" },
       redirect: "follow"
     });
+    if (!upstream.ok) return jsonError("O provedor recusou ou não disponibilizou a transmissão (" + upstream.status + ").", 502);
 
-    if (!upstream.ok) {
-      return jsonError("O provedor recusou ou não disponibilizou a transmissão (" + upstream.status + ").", 502);
+    const type = upstream.headers.get("Content-Type") || "";
+    const isPlaylist = type.includes("mpegurl") || type.includes("m3u") || target.pathname.endsWith(".m3u8");
+    if (!isPlaylist) {
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: { "Content-Type": type || "application/octet-stream", "Cache-Control": "no-store, no-transform", "Access-Control-Allow-Origin": new URL(context.request.url).origin }
+      });
     }
 
-    const responseHeaders = new Headers({
-      "Content-Type": upstream.headers.get("Content-Type") || "video/mp2t",
-      "Cache-Control": "no-store, no-transform",
-      "X-Content-Type-Options": "nosniff",
-      "Access-Control-Allow-Origin": new URL(context.request.url).origin
-    });
+    const source = await upstream.text();
+    const proxy = new URL("/api/canal-recurso", context.request.url);
+    const rewritten = source.split(/\r?\n/).map(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) {
+        return line.replace(/URI="([^"]+)"/g, (_match, uri) => {
+          const absolute = new URL(uri, target).toString();
+          return 'URI="' + proxy.toString() + "?url=" + encodeURIComponent(absolute) + '"';
+        });
+      }
+      const absolute = new URL(trimmed, target).toString();
+      return proxy.toString() + "?url=" + encodeURIComponent(absolute);
+    }).join("\n");
 
-    for (const name of ["Content-Length", "Content-Range", "Accept-Ranges"]) {
-      const value = upstream.headers.get(name);
-      if (value) responseHeaders.set(name, value);
-    }
-
-    return new Response(context.request.method === "HEAD" ? null : upstream.body, {
+    return new Response(context.request.method === "HEAD" ? null : rewritten, {
       status: upstream.status,
-      headers: responseHeaders
+      headers: { "Content-Type": "application/vnd.apple.mpegurl; charset=utf-8", "Cache-Control": "no-store, no-transform", "Access-Control-Allow-Origin": new URL(context.request.url).origin }
     });
   } catch {
     return jsonError("Não foi possível conectar ao servidor da transmissão.", 502);
