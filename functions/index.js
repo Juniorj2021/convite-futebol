@@ -436,7 +436,7 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 <button id="enable-push" type="button">🔔 ATIVAR ALERTAS</button><p id="push-help" role="status" aria-live="polite">Receba avisos de novas confirmações e quando o futebol for confirmado.</p>
 <p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.min.js"></script>
 <script>
 
 const gamesButton = document.getElementById("games-button");
@@ -444,35 +444,56 @@ const gamesScreen = document.getElementById("games-screen");
 const gamesClose = document.getElementById("games-close");
 const gamesVideo = document.getElementById("games-video");
 const gamesStatus = document.getElementById("games-status");
-let gamesHls = null;
+let gamesPlayer = null;
+
 function closeGamesScreen() {
   gamesScreen.hidden = true;
-  if (gamesHls) { gamesHls.destroy(); gamesHls = null; }
+  if (gamesPlayer) {
+    gamesPlayer.pause();
+    gamesPlayer.unload();
+    gamesPlayer.detachMediaElement();
+    gamesPlayer.destroy();
+    gamesPlayer = null;
+  }
   gamesVideo.pause();
   gamesVideo.removeAttribute("src");
   gamesVideo.load();
   gamesStatus.textContent = "";
 }
+
 gamesButton.addEventListener("click", () => {
   gamesScreen.hidden = false;
-  gamesStatus.textContent = "Carregando transmissão...";
-  const streamUrl = "/api/canal";
-  if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
-    gamesVideo.src = streamUrl;
-    gamesVideo.play().catch(() => { gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão."; });
-  } else if (window.Hls && window.Hls.isSupported()) {
-    gamesHls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
-    gamesHls.loadSource(streamUrl);
-    gamesHls.attachMedia(gamesVideo);
-    gamesHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+  gamesStatus.textContent = "Conectando ao canal...";
+  if (!window.mpegts || !window.mpegts.isSupported()) {
+    gamesStatus.textContent = "Este navegador não oferece suporte à reprodução MPEG-TS. Tente no Chrome ou Edge atualizado.";
+    return;
+  }
+
+  try {
+    gamesPlayer = window.mpegts.createPlayer({
+      type: "mpegts",
+      isLive: true,
+      url: "/api/canal"
+    }, {
+      enableWorker: true,
+      enableStashBuffer: true,
+      stashInitialSize: 384 * 1024
+    });
+    gamesPlayer.attachMediaElement(gamesVideo);
+    gamesPlayer.on(window.mpegts.Events.ERROR, (_type, detail, info) => {
+      gamesStatus.textContent = "Falha na transmissão (" + detail + "). Verifique o acesso do provedor e tente novamente.";
+    });
+    gamesPlayer.on(window.mpegts.Events.LOADING_COMPLETE, () => {
+      gamesStatus.textContent = "A transmissão foi encerrada pelo servidor.";
+    });
+    gamesPlayer.load();
+    gamesPlayer.play().then(() => {
       gamesStatus.textContent = "";
-      gamesVideo.play().catch(() => { gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão."; });
+    }).catch(() => {
+      gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão.";
     });
-    gamesHls.on(window.Hls.Events.ERROR, (_event, data) => {
-      if (data.fatal) gamesStatus.textContent = "Não foi possível iniciar o canal. Verifique a transmissão e tente novamente.";
-    });
-  } else {
-    gamesStatus.textContent = "Este navegador não oferece suporte à reprodução deste canal.";
+  } catch {
+    gamesStatus.textContent = "Não foi possível iniciar o reprodutor do canal.";
   }
 });
 gamesClose.addEventListener("click", closeGamesScreen);
