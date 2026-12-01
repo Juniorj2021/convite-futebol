@@ -27,3 +27,17 @@ export const set = internalMutation({
     return null;
   },
 });
+
+export const resetAutomatic = internalMutation({
+  args: { eventDate: v.string() },
+  returns: v.string(),
+  handler: async (ctx, args) => {
+    const key = "horario:" + args.eventDate;
+    const row = await ctx.db.query("configuracoes")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .first();
+    if (row) await ctx.db.delete(row._id);
+    const day = new Date(args.eventDate + "T12:00:00Z").getUTCDay();
+    return day === 4 ? "19:00" : "06:00";
+  },
+});
