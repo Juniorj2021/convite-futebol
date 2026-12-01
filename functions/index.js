@@ -450,101 +450,13 @@ function closeGamesPlayer() {
 }
 
 function openGamesPlayer() {
-  if (gamesOverlay) return;
-  gamesOverlay = document.createElement("div");
-  gamesOverlay.className = "games-overlay";
-  gamesOverlay.innerHTML = '<section class="games-panel" role="dialog" aria-modal="true" aria-label="Jogos do Dia">' +
-    '<header class="games-panel-header"><strong>⚽ JOGOS DO DIA</strong>' +
-    '<button class="games-close" type="button" aria-label="Fechar player">✕</button></header>' +
-    '<video class="games-video" controls playsinline webkit-playsinline preload="none"></video>' +
-    '<p class="games-message" role="status">Preparando transmissão…</p></section>';
-  document.body.appendChild(gamesOverlay);
-  document.body.style.overflow = "hidden";
-  const video = gamesOverlay.querySelector("video");
-  const message = gamesOverlay.querySelector(".games-message");
-  const close = gamesOverlay.querySelector(".games-close");
-  close.addEventListener("click", closeGamesPlayer);
-  gamesOverlay.addEventListener("click", event => { if (event.target === gamesOverlay) closeGamesPlayer(); });
-  function onGamesEscape(event) {
-    if (event.key === "Escape" && gamesOverlay) {
-      document.removeEventListener("keydown", onGamesEscape);
-      closeGamesPlayer();
-    }
-  }
-  gamesEscapeHandler = onGamesEscape;
-  document.addEventListener("keydown", gamesEscapeHandler);
-  video.addEventListener("playing", () => { message.hidden = true; });
-  video.addEventListener("error", () => {
-    const mediaError = video.error;
-    const errorCode = mediaError ? mediaError.code : 0;
-    if (errorCode === 4 && !video.dataset.directOpenShown) {
-      video.dataset.directOpenShown = "1";
-      message.hidden = false;
-      message.textContent = "O iPhone não aceitou a reprodução dentro do aplicativo. Toque abaixo para abrir a transmissão no reprodutor do navegador.";
-      const directLink = document.createElement("a");
-      directLink.className = "games-direct-link";
-      directLink.href = gamesStreamUrl;
-      directLink.target = "_blank";
-      directLink.rel = "noopener noreferrer";
-      directLink.textContent = "ABRIR TRANSMISSÃO";
-      video.insertAdjacentElement("afterend", directLink);
-      return;
-    }
-    message.hidden = false;
-    const details = {
-      1: "reprodução interrompida",
-      2: "falha de conexão com o servidor",
-      3: "formato ou segmento de vídeo incompatível",
-      4: "formato HLS não aceito pelo navegador"
-    };
-    message.textContent = "O iPhone não conseguiu iniciar o canal (" +
-      (details[errorCode] || "erro de mídia") + "). Código " + errorCode + ".";
-  });
-
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (isIOS) {
-    // Safari no iPhone reproduz HLS diretamente pelo elemento de vídeo.
-    video.src = gamesStreamUrl;
-    video.load();
-    message.textContent = "Toque em reproduzir para iniciar.";
-    return;
-  }
-
-  const startHls = () => {
-    if (window.Hls && Hls.isSupported()) {
-      gamesHls = new Hls({ enableWorker: true, lowLatencyMode: true });
-      gamesHls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          message.hidden = false;
-          message.textContent = data.type === Hls.ErrorTypes.NETWORK_ERROR
-            ? "O servidor não liberou a transmissão para o player incorporado (rede/CORS)."
-            : "A transmissão apresentou um erro de reprodução.";
-          gamesHls.destroy();
-          gamesHls = null;
-        }
-      });
-      gamesHls.loadSource(gamesStreamUrl);
-      gamesHls.attachMedia(video);
-      message.textContent = "Toque em reproduzir para iniciar.";
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = gamesStreamUrl;
-      video.load();
-      message.textContent = "Toque em reproduzir para iniciar.";
-    } else {
-      message.textContent = "Este navegador não oferece suporte à reprodução HLS.";
-    }
-  };
-
-  if (window.Hls) {
-    startHls();
-  } else {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js";
-    script.onload = startHls;
-    script.onerror = () => { message.textContent = "Não foi possível carregar o mecanismo de vídeo."; };
-    document.head.appendChild(script);
-  }
+  // No iPhone, deixa o Chrome abrir a transmissão diretamente no reprodutor nativo.
+  // Não tenta reproduzir HLS dentro de um player personalizado.
+  const directLink = document.createElement("a");
+  directLink.href = gamesStreamUrl;
+  directLink.target = "_blank";
+  directLink.rel = "noopener noreferrer";
+  directLink.click();
 }
 
 gamesButton.addEventListener("click", openGamesPlayer);
