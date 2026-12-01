@@ -8,7 +8,7 @@ function jsonError(message, status) {
 function toBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
 }
 function fromBase64Url(value) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -74,7 +74,7 @@ export async function onRequest(context) {
     if (!upstream.ok) return jsonError("A origem não disponibilizou este conteúdo (" + upstream.status + ").", 502);
 
     const contentType = upstream.headers.get("Content-Type") || "";
-    const isManifest = /mpegurl/i.test(contentType) || /\\.m3u8(?:$|\\?)/i.test(finalUrl.pathname);
+    const isManifest = /mpegurl/i.test(contentType) || finalUrl.pathname.toLowerCase().endsWith(".m3u8");
     const responseHeaders = new Headers({
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
@@ -84,7 +84,7 @@ export async function onRequest(context) {
     if (isManifest) {
       let body = await upstream.text();
       const proxyUrl = async absolute => "/api/canal?u=" + encodeURIComponent(await sealUrl(absolute, configured));
-      const lines = body.split(/\\r?\\n/);
+      const lines = body.split(/\r?\n/);
       const rewritten = await Promise.all(lines.map(async line => {
         const trimmed = line.trim();
         if (!trimmed) return line;
@@ -112,7 +112,7 @@ export async function onRequest(context) {
         } catch { return ""; }
       }));
       responseHeaders.set("Content-Type", "application/vnd.apple.mpegurl; charset=utf-8");
-      return new Response(rewritten.join("\\n"), { status: 200, headers: responseHeaders });
+      return new Response(rewritten.join("\n"), { status: 200, headers: responseHeaders });
     }
 
     for (const name of ["Content-Range", "Accept-Ranges", "Content-Length"]) {
