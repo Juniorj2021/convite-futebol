@@ -14,27 +14,42 @@ export async function onRequest(context) {
     return jsonError("Método não permitido.", 405);
   }
 
-  // A URL completa do canal (incluindo o caminho de autenticação do provedor)
-  // fica somente no segredo CANAL_M3U8_URL da Cloudflare.
-  const configured = context.env.CANAL_M3U8_URL;
-  if (!configured) return jsonError("Canal não configurado no servidor.", 503);
+  // Credenciais Xtream ficam somente nos Secrets de produção da Cloudflare.
+  const server = context.env.CANAL_SERVER_URL;
+  const username = context.env.CANAL_USERNAME;
+  const password = context.env.CANAL_PASSWORD;
 
-  let target;
+  if (!server || !username || !password) {
+    return jsonError("Configuração de acesso do canal incompleta no servidor.", 503);
+  }
+
+  let base;
   try {
-    target = new URL(configured);
+    base = new URL(server);
   } catch {
-    return jsonError("Configuração do canal inválida.", 500);
+    return jsonError("Endereço do servidor do canal inválido.", 500);
   }
 
-  if (!["http:", "https:"].includes(target.protocol) || !target.hostname ||
-      target.username || target.password) {
-    return jsonError("Configuração do canal inválida.", 500);
+  if (!["http:", "https:"].includes(base.protocol) || !base.hostname ||
+      base.username || base.password || base.search || base.hash) {
+    return jsonError("Endereço do servidor do canal inválido.", 500);
   }
+
+  // Identificador 1008 corresponde ao canal Jogos do dia já integrado.
+  const target = new URL(
+    "/live/" + encodeURIComponent(username) + "/" +
+    encodeURIComponent(password) + "/1008.ts",
+    base.origin
+  );
+
+  // Preserva eventual subdiretório informado no endereço-base.
+  const basePath = base.pathname.replace(/\/$/, "");
+  if (basePath) target.pathname = basePath + target.pathname;
 
   try {
     const headers = new Headers({
       "Accept": "video/mp2t, application/octet-stream, */*",
-      "User-Agent": "Mozilla/5.0"
+      "User-Agent": "VLC/3.0.20 LibVLC/3.0.20"
     });
     const range = context.request.headers.get("Range");
     if (range) headers.set("Range", range);
