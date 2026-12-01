@@ -509,9 +509,9 @@ function pendingParticipants(result = savedDraw) {
 function updateDrawControls() {
   if (savedDraw) {
     teamsDraw.disabled = false;
-    teamsDraw.textContent = "👥 VER SORTEIO";
-    teamsUndo.hidden = false;
     const pending = pendingParticipants().length;
+    teamsDraw.textContent = pending ? "👥 VER SORTEIO • " + pending + " NOVOS" : "👥 VER SORTEIO";
+    teamsUndo.hidden = false;
     teamsDrawNew.hidden = pending === 0;
     teamsDrawNew.disabled = pending === 0;
     teamsDrawNew.textContent = "⚽ SORTEAR NOVOS JOGADORES (" + pending + ")";
