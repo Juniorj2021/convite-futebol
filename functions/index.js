@@ -383,7 +383,13 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 .games-video{display:block;width:100%;max-height:min(68vh,430px);aspect-ratio:16/9;background:#000;object-fit:contain}
 .games-message{margin:0;padding:10px 14px;color:#d7e6f6;text-align:center;font-size:13px}
 .games-message[hidden]{display:none}
-@media(max-width:600px){.games-overlay{padding:12px}.games-panel{width:100%;border-radius:14px}.games-video{max-height:55vh}.games-panel-header{padding:8px 11px}}
+@media(max-width:600px){
+ .games-overlay{padding:14px;align-items:center}
+ .games-panel{width:min(100%,520px);border-radius:14px}
+ .games-video{width:100%;height:auto;max-height:42vh;aspect-ratio:16/9;object-fit:contain}
+ .games-panel-header{padding:8px 11px}
+ .games-message{padding:8px 11px;font-size:12px}
+}
 
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
@@ -468,7 +474,16 @@ function openGamesPlayer() {
   video.addEventListener("playing", () => { message.hidden = true; });
   video.addEventListener("error", () => {
     message.hidden = false;
-    message.textContent = "Não foi possível reproduzir neste navegador. Verifique a transmissão e tente novamente.";
+    const mediaError = video.error;
+    const errorCode = mediaError ? mediaError.code : 0;
+    const details = {
+      1: "reprodução interrompida",
+      2: "falha de conexão com o servidor",
+      3: "formato ou segmento de vídeo incompatível",
+      4: "formato HLS não aceito pelo navegador"
+    };
+    message.textContent = "O iPhone não conseguiu iniciar o canal (" +
+      (details[errorCode] || "erro de mídia") + "). Código " + errorCode + ".";
   });
 
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
