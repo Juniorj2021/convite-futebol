@@ -375,24 +375,6 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 }
 
 
-/* Player compacto dentro do convite, sem abrir outra aba */
-.games-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:#020b17dd;backdrop-filter:blur(5px)}
-.games-panel{width:min(100%,760px);overflow:hidden;background:#102b4d;border:1px solid #ffffff35;border-radius:16px;box-shadow:0 24px 70px #000b}
-.games-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:#b8f34a;font-size:14px;letter-spacing:.5px}
-.games-close{width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #ffffff35;border-radius:9px;background:#ffffff12;color:#fff;font-size:20px;line-height:1}
-.games-video,.games-frame{display:block;width:100%;height:min(68vh,430px);max-height:min(68vh,430px);aspect-ratio:16/9;background:#000;object-fit:contain;border:0}
-.games-message{margin:0;padding:10px 14px;color:#d7e6f6;text-align:center;font-size:13px}
-.games-message[hidden]{display:none}
-.games-direct-link{display:block;width:max-content;max-width:calc(100% - 28px);margin:12px auto 16px;padding:12px 20px;border-radius:10px;background:#b8f34a;color:#102b4d;font-weight:800;text-align:center;text-decoration:none;letter-spacing:.4px}
-.games-direct-link:active{transform:scale(.98)}
-@media(max-width:600px){
- .games-overlay{padding:14px;align-items:center}
- .games-panel{width:min(100%,520px);border-radius:14px}
- .games-video,.games-frame{width:100%;height:42vh;max-height:42vh;aspect-ratio:16/9;object-fit:contain}
- .games-panel-header{padding:8px 11px}
- .games-message{padding:8px 11px;font-size:12px}
-}
-
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
@@ -434,21 +416,6 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 const gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
-let gamesHls = null;
-let gamesOverlay = null;
-let gamesEscapeHandler = null;
-
-function closeGamesPlayer() {
-  if (!gamesOverlay) return;
-  if (gamesEscapeHandler) { document.removeEventListener("keydown", gamesEscapeHandler); gamesEscapeHandler = null; }
-  const video = gamesOverlay.querySelector("video");
-  if (gamesHls) { gamesHls.destroy(); gamesHls = null; }
-  if (video) { video.pause(); video.removeAttribute("src"); video.load(); }
-  gamesOverlay.remove();
-  gamesOverlay = null;
-  document.body.style.overflow = "";
-}
-
 function openGamesPlayer() {
   // No iPhone, deixa o Chrome abrir a transmissão diretamente no reprodutor nativo.
   // Não tenta reproduzir HLS dentro de um player personalizado.
