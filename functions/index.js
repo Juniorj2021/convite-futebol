@@ -445,15 +445,11 @@ function openGamesPlayer() {
   if (gamesOverlay) return;
   gamesOverlay = document.createElement("div");
   gamesOverlay.className = "games-overlay";
-  gamesOverlay.innerHTML = `
-    <section class="games-panel" role="dialog" aria-modal="true" aria-label="Jogos do Dia">
-      <header class="games-panel-header">
-        <strong>⚽ JOGOS DO DIA</strong>
-        <button class="games-close" type="button" aria-label="Fechar player">✕</button>
-      </header>
-      <video class="games-video" controls playsinline webkit-playsinline preload="none"></video>
-      <p class="games-message" role="status">Preparando transmissão…</p>
-    </section>`;
+  gamesOverlay.innerHTML = '<section class="games-panel" role="dialog" aria-modal="true" aria-label="Jogos do Dia">' +
+    '<header class="games-panel-header"><strong>⚽ JOGOS DO DIA</strong>' +
+    '<button class="games-close" type="button" aria-label="Fechar player">✕</button></header>' +
+    '<video class="games-video" controls playsinline webkit-playsinline preload="none"></video>' +
+    '<p class="games-message" role="status">Preparando transmissão…</p></section>';
   document.body.appendChild(gamesOverlay);
   document.body.style.overflow = "hidden";
   const video = gamesOverlay.querySelector("video");
