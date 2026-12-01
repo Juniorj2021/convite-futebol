@@ -63,7 +63,10 @@ export async function onRequest(context) {
   }
 
   try {
-    const headers = new Headers();
+    const headers = new Headers({
+      "Accept": context.request.headers.get("Accept") || "*/*",
+      "User-Agent": context.request.headers.get("User-Agent") || "Mozilla/5.0"
+    });
     const range = context.request.headers.get("Range");
     if (range) headers.set("Range", range);
     const upstream = await fetch(target.toString(), { method: "GET", headers, redirect: "follow" });
