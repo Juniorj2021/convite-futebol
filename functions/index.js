@@ -462,26 +462,9 @@ function closeGamesScreen() {
 }
 
 gamesButton.addEventListener("click", () => {
-  gamesScreen.hidden = false;
-  gamesStatus.textContent = "Conectando ao canal...";
-  if (window.Hls && window.Hls.isSupported()) {
-    gamesPlayer = new window.Hls({ liveSyncDurationCount: 3, enableWorker: true });
-    gamesPlayer.loadSource("/api/canal");
-    gamesPlayer.attachMedia(gamesVideo);
-    gamesPlayer.on(window.Hls.Events.MANIFEST_PARSED, () => {
-      gamesVideo.play().then(() => { gamesStatus.textContent = ""; })
-        .catch(() => { gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão."; });
-    });
-    gamesPlayer.on(window.Hls.Events.ERROR, (_event, data) => {
-      if (data.fatal) gamesStatus.textContent = "Falha na transmissão (" + data.details + ").";
-    });
-  } else if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
-    gamesVideo.src = "/api/canal";
-    gamesVideo.play().then(() => { gamesStatus.textContent = ""; })
-      .catch(() => { gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão."; });
-  } else {
-    gamesStatus.textContent = "Este navegador não oferece suporte à reprodução HLS.";
-  }
+  // Abre o canal diretamente no navegador, sem passar pelo player/proxy HLS interno.
+  const opened = window.open("/api/canal-direto", "_blank", "noopener,noreferrer");
+  if (!opened) window.location.href = "/api/canal-direto";
 });
 gamesClose.addEventListener("click", closeGamesScreen);
 document.addEventListener("keydown", event => {
