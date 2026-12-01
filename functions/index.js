@@ -467,19 +467,40 @@ function loadGamesChannel() {
     gamesStatus.textContent = "Se a transmissão não aparecer nesta janela, use ABRIR CANAL NO NAVEGADOR.";
   }, 80);
 }
+let gamesPreviousBodyOverflow = "";
 function closeGamesScreen() {
   gamesScreen.hidden = true;
   gamesFrame.src = "about:blank";
   gamesStatus.textContent = "A transmissão está sendo preparada.";
-  gamesOpenBrowser.hidden = false;
+  gamesOpenBrowser.hidden = true;
   gamesPlay.disabled = false;
-  gamesPlay.textContent = "▶ ABRIR CANAL";
+  gamesPlay.textContent = "▶ EXECUTAR CANAL";
+  document.body.style.overflow = gamesPreviousBodyOverflow;
 }
-// Abre o canal em uma janela pop-up pequena, centralizada e à frente do app.
+gamesClose.addEventListener("click", closeGamesScreen);
+gamesPlay.addEventListener("click", loadGamesChannel);
+gamesOpenBrowser.addEventListener("click", () => {
+  window.open(gamesStreamUrl, "_blank", "noopener");
+});
+gamesScreen.addEventListener("click", event => {
+  if (event.target === gamesScreen) closeGamesScreen();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !gamesScreen.hidden) closeGamesScreen();
+});
+// No celular, usa uma janela interna centralizada para não tirar o usuário do app.
+// No computador, mantém o pop-up pequeno que já foi aprovado no teste.
 gamesButton.addEventListener("click", () => {
+  if (window.matchMedia("(max-width: 600px), (pointer: coarse)").matches) {
+    gamesPreviousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    gamesScreen.hidden = false;
+    gamesOpenBrowser.hidden = false;
+    loadGamesChannel();
+    return;
+  }
   const width = 480;
   const height = 320;
-  // Centraliza a janela em relação à janela do app que abriu o canal.
   const screenLeft = Number.isFinite(window.screen.availLeft) ? window.screen.availLeft : 0;
   const screenTop = Number.isFinite(window.screen.availTop) ? window.screen.availTop : 0;
   const screenRight = screenLeft + window.screen.availWidth;
