@@ -488,15 +488,12 @@ gamesScreen.addEventListener("click", event => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !gamesScreen.hidden) closeGamesScreen();
 });
-// No celular, usa uma janela interna centralizada para não tirar o usuário do app.
+// No celular, abre o endereço do canal diretamente em uma nova aba do navegador.
+// Não tenta reproduzir dentro do iframe do aplicativo.
 // No computador, mantém o pop-up pequeno que já foi aprovado no teste.
 gamesButton.addEventListener("click", () => {
   if (window.matchMedia("(max-width: 600px), (pointer: coarse)").matches) {
-    gamesPreviousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    gamesScreen.hidden = false;
-    gamesOpenBrowser.hidden = false;
-    loadGamesChannel();
+    window.open(gamesStreamUrl, "_blank");
     return;
   }
   const width = 480;
