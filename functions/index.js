@@ -359,16 +359,18 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 /* Canal exclusivo de jogos */
 #games-button{width:100%;margin:10px 0 0;background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#082f49;font-weight:900;letter-spacing:.5px}
-#games-screen{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020b18b8;backdrop-filter:blur(3px)}
+#games-screen{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:#020b18d9;backdrop-filter:blur(4px);overflow-y:auto}
 #games-screen[hidden]{display:none}
-.games-player-wrap{width:min(92vw,760px);margin:0;padding:12px;background:linear-gradient(145deg,#15385f,#071a33);border:1px solid #ffffff45;border-radius:16px;box-shadow:0 18px 60px #000b;display:flex;flex-direction:column;gap:9px}
+.games-player-wrap{width:min(92vw,760px);max-height:calc(100dvh - 36px);overflow-y:auto;margin:auto;padding:14px;background:linear-gradient(145deg,#15385f,#071a33);border:1px solid #ffffff45;border-radius:16px;box-shadow:0 18px 60px #000b;display:flex;flex-direction:column;gap:10px}
 .games-header{width:100%;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .games-title{margin:0;color:#fff;font-size:16px;font-weight:900;letter-spacing:.5px}
 #games-close{width:auto;min-width:38px;margin:0;padding:7px 11px;background:#ffffff18;color:#fff;border:1px solid #7890aa;font-size:12px}
-.games-video-frame{width:100%;aspect-ratio:16/9;max-height:70dvh;background:#000;border:1px solid #ffffff25;border-radius:10px;overflow:hidden;display:grid;place-items:center}
-#games-video{display:block;width:100%;height:100%;max-height:70dvh;background:#000;object-fit:contain}
-#games-status{margin:0;min-height:18px;text-align:center;color:#c4d2e1;font-size:12px}
-@media(max-width:600px){#games-screen{padding:12px}.games-player-wrap{width:min(96vw,560px);padding:9px;border-radius:13px}.games-header{margin-bottom:0}.games-video-frame{border-radius:8px;max-height:55dvh}#games-video{max-height:55dvh}}
+.games-video-frame{width:100%;aspect-ratio:16/9;max-height:62dvh;background:#000;border:1px solid #ffffff25;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+#games-video{display:block;width:100%;height:100%;max-height:62dvh;background:#000;object-fit:contain}
+#games-status{margin:0;min-height:18px;text-align:center;color:#c4d2e1;font-size:12px;line-height:1.35}
+#games-play{width:100%;margin:0;padding:13px 16px;background:linear-gradient(135deg,#b8f34a,#d7ff80);color:#102b13;border:1px solid #efffc7;border-radius:11px;font-size:14px;font-weight:900;letter-spacing:.5px}
+#games-play:disabled{opacity:.7;cursor:wait}
+@media(max-width:600px){#games-screen{padding:10px}.games-player-wrap{width:min(96vw,560px);max-height:calc(100dvh - 20px);padding:10px;border-radius:13px}.games-video-frame{border-radius:8px;max-height:48dvh}#games-video{max-height:48dvh}.games-title{font-size:14px}}
 
 
 /* Acesso ao canal integrado à imagem principal */
@@ -424,13 +426,14 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 </form>
 
 <div id="games-screen" hidden role="dialog" aria-modal="true" aria-labelledby="games-title">
-  <header class="games-header">
-    <h2 class="games-title" id="games-title">JOGOS DO DIA</h2>
-    <button id="games-close" type="button" aria-label="Voltar ao aplicativo">✕ VOLTAR</button>
-  </header>
   <div class="games-player-wrap">
+    <header class="games-header">
+      <h2 class="games-title" id="games-title">JOGOS DO DIA</h2>
+      <button id="games-close" type="button" aria-label="Voltar ao aplicativo">✕ VOLTAR</button>
+    </header>
     <div class="games-video-frame"><video id="games-video" controls playsinline preload="none"></video></div>
-    <p id="games-status" role="status" aria-live="polite">Preparando transmissão...</p>
+    <p id="games-status" role="status" aria-live="polite">A transmissão está sendo preparada. Se não começar, toque no botão abaixo.</p>
+    <button id="games-play" type="button">▶ EXECUTAR CANAL</button>
   </div>
 </div>
 
@@ -444,10 +447,14 @@ const gamesScreen = document.getElementById("games-screen");
 const gamesClose = document.getElementById("games-close");
 const gamesVideo = document.getElementById("games-video");
 const gamesStatus = document.getElementById("games-status");
+const gamesPlay = document.getElementById("games-play");
 let gamesPlayer = null;
 
-function closeGamesScreen() {
-  gamesScreen.hidden = true;
+// Mantém a janela como filha direta do body para centralizá-la na tela inteira,
+// sem interferência do layout do cartão principal.
+document.body.appendChild(gamesScreen);
+
+function stopGamesPlayback() {
   if (gamesPlayer) {
     gamesPlayer.destroy();
     gamesPlayer = null;
@@ -455,34 +462,67 @@ function closeGamesScreen() {
   gamesVideo.pause();
   gamesVideo.removeAttribute("src");
   gamesVideo.load();
-  gamesStatus.textContent = "";
+}
+
+function startGamesPlayback() {
+  stopGamesPlayback();
+  gamesPlay.disabled = true;
+  gamesPlay.textContent = "CONECTANDO...";
+  gamesStatus.textContent = "Tentando iniciar a transmissão...";
+  const streamUrl = "/api/canal-direto";
+
+  if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
+    gamesVideo.src = streamUrl;
+    gamesVideo.play().then(() => {
+      gamesStatus.textContent = "Transmissão iniciada.";
+      gamesPlay.disabled = false;
+      gamesPlay.textContent = "↻ REINICIAR CANAL";
+    }).catch(() => {
+      gamesStatus.textContent = "Não começou automaticamente. Toque em EXECUTAR CANAL para tentar novamente.";
+      gamesPlay.disabled = false;
+      gamesPlay.textContent = "▶ EXECUTAR CANAL";
+    });
+    return;
+  }
+
+  if (window.Hls && Hls.isSupported()) {
+    gamesPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
+    gamesPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+      gamesStatus.textContent = "Canal carregado. Toque em EXECUTAR CANAL se a imagem não começar.";
+      gamesPlay.disabled = false;
+      gamesPlay.textContent = "▶ EXECUTAR CANAL";
+    });
+    gamesPlayer.on(Hls.Events.ERROR, (_event, data) => {
+      if (data.fatal) {
+        gamesStatus.textContent = "A transmissão não iniciou. Toque em EXECUTAR CANAL para tentar novamente.";
+        gamesPlay.disabled = false;
+        gamesPlay.textContent = "▶ EXECUTAR CANAL";
+      }
+    });
+    gamesPlayer.loadSource(streamUrl);
+    gamesPlayer.attachMedia(gamesVideo);
+    return;
+  }
+
+  gamesStatus.textContent = "Este navegador não oferece suporte à reprodução desta transmissão.";
+  gamesPlay.disabled = false;
+  gamesPlay.textContent = "▶ EXECUTAR CANAL";
+}
+
+function closeGamesScreen() {
+  gamesScreen.hidden = true;
+  stopGamesPlayback();
+  gamesStatus.textContent = "A transmissão está sendo preparada. Se não começar, toque no botão abaixo.";
+  gamesPlay.disabled = false;
+  gamesPlay.textContent = "▶ EXECUTAR CANAL";
 }
 
 gamesButton.addEventListener("click", () => {
   gamesScreen.hidden = false;
-  gamesStatus.textContent = "Conectando à transmissão...";
-  const streamUrl = "/api/canal-direto";
-  if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
-    gamesVideo.src = streamUrl;
-    gamesVideo.play().catch(() => {
-      gamesStatus.textContent = "Toque no botão de reprodução para iniciar.";
-    });
-  } else if (window.Hls && Hls.isSupported()) {
-    gamesPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
-    gamesPlayer.loadSource(streamUrl);
-    gamesPlayer.attachMedia(gamesVideo);
-    gamesPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
-      gamesStatus.textContent = "Transmissão carregada.";
-      gamesVideo.play().catch(() => {
-        gamesStatus.textContent = "Toque no botão de reprodução para iniciar.";
-      });
-    });
-    gamesPlayer.on(Hls.Events.ERROR, (_event, data) => {
-      if (data.fatal) gamesStatus.textContent = "Não foi possível reproduzir aqui. O provedor pode bloquear a reprodução incorporada.";
-    });
-  } else {
-    gamesStatus.textContent = "Este navegador não oferece suporte à reprodução desta transmissão.";
-  }
+  startGamesPlayback();
+});
+gamesPlay.addEventListener("click", () => {
+  startGamesPlayback();
 });
 gamesClose.addEventListener("click", closeGamesScreen);
 document.addEventListener("keydown", event => {
