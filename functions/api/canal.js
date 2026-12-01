@@ -5,6 +5,22 @@ function jsonError(message, status) {
   });
 }
 
+function isSafeStreamUrl(url) {
+  if (!["http:", "https:"].includes(url.protocol) || !url.hostname || url.username || url.password) return false;
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
+  const parts = host.split(".");
+  if (parts.length === 4 && parts.every(part => /^\d+$/.test(part))) {
+    const octets = parts.map(Number);
+    if (octets.some(n => n > 255)) return false;
+    const [a, b] = octets;
+    if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) ||
+        (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+        (a === 100 && b >= 64 && b <= 127)) return false;
+  }
+  return true;
+}
+
 function toBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -57,7 +73,7 @@ export async function onRequest(context) {
     } catch {
       return jsonError("Recurso de transmissão inválido.", 400);
     }
-    if (target.protocol !== base.protocol || target.hostname !== base.hostname || target.port !== base.port) {
+    if (!isSafeStreamUrl(target)) {
       return jsonError("Recurso de transmissão não autorizado.", 403);
     }
   }
@@ -71,8 +87,8 @@ export async function onRequest(context) {
     if (range) headers.set("Range", range);
     const upstream = await fetch(target.toString(), { method: "GET", headers, redirect: "follow" });
     const finalUrl = new URL(upstream.url || target.toString());
-    if (finalUrl.hostname !== base.hostname || finalUrl.protocol !== base.protocol || finalUrl.port !== base.port) {
-      return jsonError("A origem da transmissão redirecionou para um servidor não autorizado.", 502);
+    if (!isSafeStreamUrl(finalUrl)) {
+      return jsonError("O servidor de destino da transmissão não é permitido.", 502);
     }
     if (!upstream.ok) return jsonError("A origem não disponibilizou este conteúdo (" + upstream.status + ").", 502);
 
@@ -98,7 +114,7 @@ export async function onRequest(context) {
             try {
               const absolute = new URL(match[1], finalUrl).toString();
               const parsed = new URL(absolute);
-              if (parsed.hostname !== base.hostname || parsed.protocol !== base.protocol || parsed.port !== base.port) {
+              if (!isSafeStreamUrl(parsed)) {
                 result = result.replace(match[0], 'URI=""');
               } else {
                 result = result.replace(match[0], 'URI="' + await proxyUrl(absolute) + '"');
@@ -110,7 +126,7 @@ export async function onRequest(context) {
         try {
           const absolute = new URL(trimmed, finalUrl).toString();
           const parsed = new URL(absolute);
-          if (parsed.hostname !== base.hostname || parsed.protocol !== base.protocol || parsed.port !== base.port) return "";
+          if (!isSafeStreamUrl(parsed)) return "";
           return await proxyUrl(absolute);
         } catch { return ""; }
       }));
