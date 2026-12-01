@@ -296,6 +296,13 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 .details{margin-bottom:10px!important}
 .event-status{margin:0 0 10px!important}
 .notice{margin:0 0 26px!important}
+
+.arrival-control{display:flex;align-items:center;gap:6px;flex:0 0 auto;color:#d7e6f6;font-size:11px;font-weight:800;white-space:nowrap}
+.arrival-control input{width:17px;height:17px;accent-color:#b8f34a;margin:0}
+.arrival-control.arrived{color:#b8f34a}
+.arrival-control span{cursor:pointer}
+.arrival-count{color:#b8f34a;font-size:12px;font-weight:800;margin:0 0 10px}
+@media(max-width:600px){.arrival-control{font-size:10px;gap:4px}.arrival-control input{width:16px;height:16px}}
 </style></head><body><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><p class="schedule-title">Alterar data do futebol</p><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
@@ -350,6 +357,7 @@ const drawScreen = document.getElementById("draw-screen");
 const drawBack = document.getElementById("draw-back");
 const drawClose = document.getElementById("draw-close");
 let currentParticipants = [];
+let arrivedNames = new Set();
 const participantsToggle = document.getElementById("participants-toggle");
 const participantsScreen = document.getElementById("participants-screen");
 const participantsClose = document.getElementById("participants-close");
@@ -504,7 +512,7 @@ function drawnNames(result) {
 }
 function pendingParticipants(result = savedDraw) {
   const drawn = drawnNames(result);
-  return currentParticipants.filter(person => !drawn.has(normalizeName(person.name)));
+  return currentParticipants.filter(person => arrivedNames.has(normalizeName(person.name)) && !drawn.has(normalizeName(person.name)));
 }
 function updateDrawControls() {
   if (savedDraw) {
@@ -516,7 +524,7 @@ function updateDrawControls() {
     teamsDrawNew.disabled = pending === 0;
     teamsDrawNew.textContent = "⚽ SORTEAR NOVOS JOGADORES (" + pending + ")";
   } else {
-    teamsDraw.disabled = currentParticipants.length === 0;
+    teamsDraw.disabled = pendingParticipants(null).length === 0;
     teamsDraw.textContent = "⚽ SORTEAR TIMES";
     teamsUndo.hidden = true;
     teamsDrawNew.hidden = true;
@@ -635,7 +643,7 @@ teamsUndo.addEventListener("click", async () => {
 });
 teamsDraw.addEventListener("click", async () => {
   if (savedDraw) { openDrawScreen(); return; }
-  if (!currentParticipants.length || teamsDraw.disabled) return;
+  if (!pendingParticipants(null).length || teamsDraw.disabled) return;
   teamsDraw.disabled = true;
   teamsDraw.textContent = "REALIZANDO SORTEIO...";
   try {
@@ -732,7 +740,7 @@ async function cancelParticipation(name, eventDate, key, cancelButton) {
 }
 function showParticipants(data) {
   currentParticipants = data.participants || [];
-  teamsDraw.disabled = !!savedDraw || currentParticipants.length === 0;
+  teamsDraw.disabled = !!savedDraw || pendingParticipants(null).length === 0;
   if (savedDraw) renderDraw(savedDraw);
   list.replaceChildren();
   cancelStatus.textContent = "";
@@ -756,6 +764,35 @@ function showParticipants(data) {
     name.className = "person-name";
     name.textContent = person.name;
     row.appendChild(name);
+
+    const arrivalLabel = document.createElement("label");
+    arrivalLabel.className = "arrival-control" + (arrivedNames.has(normalizeName(person.name)) ? " arrived" : "");
+    const arrivalCheck = document.createElement("input");
+    arrivalCheck.type = "checkbox";
+    arrivalCheck.checked = arrivedNames.has(normalizeName(person.name));
+    arrivalCheck.setAttribute("aria-label", "Marcar " + person.name + " como chegado ao campo");
+    const arrivalText = document.createElement("span");
+    arrivalText.textContent = "Chegou";
+    arrivalLabel.append(arrivalCheck, arrivalText);
+    arrivalCheck.addEventListener("change", async () => {
+      arrivalCheck.disabled = true;
+      try {
+        const response = await fetch("/api/chegadas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ eventDate: data.eventDate, name: person.name, arrived: arrivalCheck.checked })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Não foi possível atualizar a chegada.");
+        arrivedNames = new Set((result.arrivals || []).map(normalizeName));
+        arrivalLabel.classList.toggle("arrived", arrivalCheck.checked);
+        updateDrawControls();
+      } catch (error) {
+        arrivalCheck.checked = !arrivalCheck.checked;
+        cancelStatus.textContent = error.message;
+      } finally { arrivalCheck.disabled = false; }
+    });
+    row.appendChild(arrivalLabel);
 
     const key = cancellationKey(person.name, data.eventDate);
     let token = null;
@@ -786,6 +823,10 @@ async function loadParticipants() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Não foi possível carregar a lista.");
     if (data.eventDate && data.eventDate !== window.NEXT_EVENT_DATE) { window.location.reload(); return; }
+    const arrivalsResponse = await fetch("/api/chegadas?eventDate=" + encodeURIComponent(window.NEXT_EVENT_DATE), { cache: "no-store" });
+    const arrivalsData = await arrivalsResponse.json();
+    if (!arrivalsResponse.ok) throw new Error(arrivalsData.error || "Não foi possível carregar as chegadas.");
+    arrivedNames = new Set((arrivalsData.arrivals || []).map(normalizeName));
     showParticipants(data);
     await loadSavedDraw();
   } catch (error) {
