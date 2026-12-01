@@ -366,13 +366,13 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 .games-title{margin:0;color:#fff;font-size:16px;font-weight:900;letter-spacing:.5px}
 #games-close{width:auto;min-width:38px;margin:0;padding:7px 11px;background:#ffffff18;color:#fff;border:1px solid #7890aa;font-size:12px}
 .games-video-frame{width:100%;aspect-ratio:16/9;max-height:62dvh;background:#000;border:1px solid #ffffff25;border-radius:10px;overflow:hidden;display:grid;place-items:center}
-#games-video{display:block;width:100%;height:100%;max-height:62dvh;background:#000;object-fit:contain}
+#games-frame{display:block;width:100%;height:100%;min-height:240px;border:0;background:#000}
 #games-status{margin:0;min-height:18px;text-align:center;color:#c4d2e1;font-size:12px;line-height:1.35}
 #games-play{width:100%;margin:0;padding:13px 16px;background:linear-gradient(135deg,#b8f34a,#d7ff80);color:#102b13;border:1px solid #efffc7;border-radius:11px;font-size:14px;font-weight:900;letter-spacing:.5px}
 #games-play:disabled{opacity:.7;cursor:wait}
 #games-open-browser{width:100%;margin:0;padding:12px 16px;background:#ffffff16;color:#fff;border:1px solid #8ba3bd;border-radius:11px;font-size:13px;font-weight:800}
 #games-open-browser[hidden]{display:none}
-@media(max-width:600px){#games-screen{padding:10px}.games-player-wrap{width:min(96vw,560px);max-height:calc(100dvh - 20px);padding:10px;border-radius:13px}.games-video-frame{border-radius:8px;max-height:48dvh}#games-video{max-height:48dvh}.games-title{font-size:14px}}
+@media(max-width:600px){#games-screen{padding:10px}.games-player-wrap{width:min(96vw,560px);max-height:calc(100dvh - 20px);padding:10px;border-radius:13px}.games-video-frame{border-radius:8px;max-height:48dvh}#games-frame{min-height:200px}.games-title{font-size:14px}}
 
 
 /* Acesso ao canal integrado à imagem principal */
@@ -433,7 +433,7 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
       <h2 class="games-title" id="games-title">JOGOS DO DIA</h2>
       <button id="games-close" type="button" aria-label="Voltar ao aplicativo">✕ VOLTAR</button>
     </header>
-    <div class="games-video-frame"><video id="games-video" controls playsinline preload="none"></video></div>
+    <div class="games-video-frame"><iframe id="games-frame" title="Transmissão Jogos do Dia" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
     <p id="games-status" role="status" aria-live="polite">A transmissão está sendo preparada. Se não começar, toque no botão abaixo.</p>
     <button id="games-play" type="button">▶ EXECUTAR CANAL</button>
     <button id="games-open-browser" type="button" hidden>↗ ABRIR CANAL NO NAVEGADOR</button>
@@ -442,126 +442,47 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 <button id="enable-push" type="button">🔔 ATIVAR ALERTAS</button><p id="push-help" role="status" aria-live="polite">Receba avisos de novas confirmações e quando o futebol for confirmado.</p>
 <p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <script>
 
 const gamesButton = document.getElementById("games-button");
 const gamesScreen = document.getElementById("games-screen");
 const gamesClose = document.getElementById("games-close");
-const gamesVideo = document.getElementById("games-video");
+const gamesFrame = document.getElementById("games-frame");
 const gamesStatus = document.getElementById("games-status");
 const gamesPlay = document.getElementById("games-play");
 const gamesOpenBrowser = document.getElementById("games-open-browser");
-let gamesPlayer = null;
+const gamesStreamUrl = "/api/canal-direto";
 
-// Mantém a janela como filha direta do body para centralizá-la na tela inteira,
-// sem interferência do layout do cartão principal.
-document.body.appendChild(gamesScreen);
-
-function stopGamesPlayback() {
-  if (gamesPlayer) {
-    gamesPlayer.destroy();
-    gamesPlayer = null;
-  }
-  gamesVideo.pause();
-  gamesVideo.removeAttribute("src");
-  gamesVideo.load();
-}
-
-function playGamesVideo() {
-  gamesVideo.play().then(() => {
-    gamesStatus.textContent = "Transmissão iniciada.";
-    gamesOpenBrowser.hidden = true;
-    gamesPlay.disabled = false;
-    gamesPlay.textContent = "↻ REINICIAR CANAL";
-  }).catch(error => {
-    gamesStatus.textContent = "O player não conseguiu iniciar (" + (error.name || "erro de reprodução") + "). Tente abrir o canal diretamente no navegador.";
-    gamesOpenBrowser.hidden = false;
-    gamesPlay.disabled = false;
-    gamesPlay.textContent = "▶ TENTAR NOVAMENTE";
-  });
-}
-
-function startGamesPlayback(userRequested = false) {
-  stopGamesPlayback();
+// Usa navegação direta no quadro interno. Assim o navegador recebe o fluxo
+// como uma navegação de mídia, sem HLS.js, fetch ou leitura de segmentos via CORS.
+function loadGamesChannel() {
   gamesPlay.disabled = true;
-  gamesPlay.textContent = "CONECTANDO...";
-  gamesStatus.textContent = "Carregando o canal. Aguarde um instante...";
-  const streamUrl = "/api/canal-direto";
-
-  if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
-    gamesVideo.src = streamUrl;
-    gamesVideo.addEventListener("loadedmetadata", () => {
-      gamesPlay.disabled = false;
-      gamesPlay.textContent = "▶ EXECUTAR CANAL";
-      gamesStatus.textContent = "Canal carregado. Toque em EXECUTAR CANAL para assistir.";
-      if (userRequested) playGamesVideo();
-    }, { once: true });
-    gamesVideo.addEventListener("error", () => {
-      gamesPlay.disabled = false;
-      gamesPlay.textContent = "▶ EXECUTAR CANAL";
-      gamesStatus.textContent = "Não foi possível carregar o canal. Toque em EXECUTAR CANAL para tentar novamente.";
-    }, { once: true });
-    if (!userRequested) {
-      gamesVideo.play().catch(() => {
-        gamesStatus.textContent = "O canal está carregando. Toque em EXECUTAR CANAL para assistir.";
-        gamesPlay.disabled = false;
-        gamesPlay.textContent = "▶ EXECUTAR CANAL";
-      });
-    }
-    return;
-  }
-
-  if (window.Hls && Hls.isSupported()) {
-    gamesPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
-    gamesPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
-      gamesPlay.disabled = false;
-      gamesPlay.textContent = "▶ EXECUTAR CANAL";
-      gamesStatus.textContent = "Canal carregado. Toque em EXECUTAR CANAL para assistir.";
-      if (userRequested) playGamesVideo();
-    });
-    gamesPlayer.on(Hls.Events.ERROR, (_event, data) => {
-      if (data.fatal) {
-        const detail = data.details || data.type || "falha na transmissão";
-        gamesStatus.textContent = "O player não conseguiu carregar o vídeo (" + detail + "). Você pode abrir o canal diretamente no navegador.";
-        gamesOpenBrowser.hidden = false;
-        gamesPlay.disabled = false;
-        gamesPlay.textContent = "▶ TENTAR NOVAMENTE";
-      }
-    });
-    gamesPlayer.loadSource(streamUrl);
-    gamesPlayer.attachMedia(gamesVideo);
-    return;
-  }
-
-  gamesStatus.textContent = "Este navegador não oferece suporte à reprodução desta transmissão.";
-  gamesPlay.disabled = false;
-  gamesPlay.textContent = "▶ EXECUTAR CANAL";
+  gamesPlay.textContent = "ABRINDO CANAL...";
+  gamesStatus.textContent = "Abrindo a transmissão no player do navegador...";
+  gamesFrame.src = "about:blank";
+  window.setTimeout(() => {
+    gamesFrame.src = gamesStreamUrl;
+    gamesPlay.disabled = false;
+    gamesPlay.textContent = "↻ RECARREGAR CANAL";
+    gamesStatus.textContent = "Se a transmissão não aparecer nesta janela, use ABRIR CANAL NO NAVEGADOR.";
+  }, 80);
 }
-
 function closeGamesScreen() {
   gamesScreen.hidden = true;
-  stopGamesPlayback();
-  gamesStatus.textContent = "A transmissão está sendo preparada. Se não começar, toque no botão abaixo.";
-  gamesOpenBrowser.hidden = true;
+  gamesFrame.src = "about:blank";
+  gamesStatus.textContent = "A transmissão está sendo preparada.";
+  gamesOpenBrowser.hidden = false;
   gamesPlay.disabled = false;
-  gamesPlay.textContent = "▶ EXECUTAR CANAL";
+  gamesPlay.textContent = "▶ ABRIR CANAL";
 }
-
 gamesButton.addEventListener("click", () => {
   gamesScreen.hidden = false;
-  startGamesPlayback(false);
+  gamesOpenBrowser.hidden = false;
+  loadGamesChannel();
 });
-gamesPlay.addEventListener("click", () => {
-  if (gamesVideo.currentSrc || gamesVideo.src) {
-    playGamesVideo();
-  } else {
-    startGamesPlayback(true);
-  }
-});
+gamesPlay.addEventListener("click", loadGamesChannel);
 gamesOpenBrowser.addEventListener("click", () => {
-  // Abre somente o endpoint do canal individual configurado no servidor.
-  window.open("/api/canal-direto", "_blank", "noopener");
+  window.open(gamesStreamUrl, "_blank", "noopener");
 });
 gamesClose.addEventListener("click", closeGamesScreen);
 document.addEventListener("keydown", event => {
