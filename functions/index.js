@@ -464,37 +464,59 @@ function stopGamesPlayback() {
   gamesVideo.load();
 }
 
-function startGamesPlayback() {
+function playGamesVideo() {
+  gamesVideo.play().then(() => {
+    gamesStatus.textContent = "Transmissão iniciada.";
+    gamesPlay.disabled = false;
+    gamesPlay.textContent = "↻ REINICIAR CANAL";
+  }).catch(() => {
+    gamesStatus.textContent = "O navegador não iniciou a reprodução. Toque novamente em EXECUTAR CANAL.";
+    gamesPlay.disabled = false;
+    gamesPlay.textContent = "▶ EXECUTAR CANAL";
+  });
+}
+
+function startGamesPlayback(userRequested = false) {
   stopGamesPlayback();
   gamesPlay.disabled = true;
   gamesPlay.textContent = "CONECTANDO...";
-  gamesStatus.textContent = "Tentando iniciar a transmissão...";
+  gamesStatus.textContent = "Carregando o canal. Aguarde um instante...";
   const streamUrl = "/api/canal-direto";
 
   if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
     gamesVideo.src = streamUrl;
-    gamesVideo.play().then(() => {
-      gamesStatus.textContent = "Transmissão iniciada.";
-      gamesPlay.disabled = false;
-      gamesPlay.textContent = "↻ REINICIAR CANAL";
-    }).catch(() => {
-      gamesStatus.textContent = "Não começou automaticamente. Toque em EXECUTAR CANAL para tentar novamente.";
+    gamesVideo.addEventListener("loadedmetadata", () => {
       gamesPlay.disabled = false;
       gamesPlay.textContent = "▶ EXECUTAR CANAL";
-    });
+      gamesStatus.textContent = "Canal carregado. Toque em EXECUTAR CANAL para assistir.";
+      if (userRequested) playGamesVideo();
+    }, { once: true });
+    gamesVideo.addEventListener("error", () => {
+      gamesPlay.disabled = false;
+      gamesPlay.textContent = "▶ EXECUTAR CANAL";
+      gamesStatus.textContent = "Não foi possível carregar o canal. Toque em EXECUTAR CANAL para tentar novamente.";
+    }, { once: true });
+    if (!userRequested) {
+      gamesVideo.play().catch(() => {
+        gamesStatus.textContent = "O canal está carregando. Toque em EXECUTAR CANAL para assistir.";
+        gamesPlay.disabled = false;
+        gamesPlay.textContent = "▶ EXECUTAR CANAL";
+      });
+    }
     return;
   }
 
   if (window.Hls && Hls.isSupported()) {
     gamesPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
     gamesPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
-      gamesStatus.textContent = "Canal carregado. Toque em EXECUTAR CANAL se a imagem não começar.";
       gamesPlay.disabled = false;
       gamesPlay.textContent = "▶ EXECUTAR CANAL";
+      gamesStatus.textContent = "Canal carregado. Toque em EXECUTAR CANAL para assistir.";
+      if (userRequested) playGamesVideo();
     });
     gamesPlayer.on(Hls.Events.ERROR, (_event, data) => {
       if (data.fatal) {
-        gamesStatus.textContent = "A transmissão não iniciou. Toque em EXECUTAR CANAL para tentar novamente.";
+        gamesStatus.textContent = "O canal não iniciou. Toque em EXECUTAR CANAL para tentar novamente.";
         gamesPlay.disabled = false;
         gamesPlay.textContent = "▶ EXECUTAR CANAL";
       }
@@ -519,10 +541,14 @@ function closeGamesScreen() {
 
 gamesButton.addEventListener("click", () => {
   gamesScreen.hidden = false;
-  startGamesPlayback();
+  startGamesPlayback(false);
 });
 gamesPlay.addEventListener("click", () => {
-  startGamesPlayback();
+  if (gamesVideo.currentSrc || gamesVideo.src) {
+    playGamesVideo();
+  } else {
+    startGamesPlayback(true);
+  }
 });
 gamesClose.addEventListener("click", closeGamesScreen);
 document.addEventListener("keydown", event => {
