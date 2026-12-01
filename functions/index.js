@@ -357,24 +357,6 @@ button.participants-close:focus-visible{
 }
 button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
-/* Canal exclusivo de jogos */
-#games-button{width:100%;margin:10px 0 0;background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#082f49;font-weight:900;letter-spacing:.5px}
-#games-screen{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:#020b18d9;backdrop-filter:blur(4px);overflow-y:auto}
-#games-screen[hidden]{display:none}
-.games-player-wrap{width:min(92vw,760px);max-height:calc(100dvh - 36px);overflow-y:auto;margin:auto;padding:14px;background:linear-gradient(145deg,#15385f,#071a33);border:1px solid #ffffff45;border-radius:16px;box-shadow:0 18px 60px #000b;display:flex;flex-direction:column;gap:10px}
-.games-header{width:100%;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.games-title{margin:0;color:#fff;font-size:16px;font-weight:900;letter-spacing:.5px}
-#games-close{width:auto;min-width:38px;margin:0;padding:7px 11px;background:#ffffff18;color:#fff;border:1px solid #7890aa;font-size:12px}
-.games-video-frame{width:100%;aspect-ratio:16/9;max-height:62dvh;background:#000;border:1px solid #ffffff25;border-radius:10px;overflow:hidden;display:grid;place-items:center}
-#games-frame{display:block;width:100%;height:100%;min-height:240px;border:0;background:#000}
-#games-status{margin:0;min-height:18px;text-align:center;color:#c4d2e1;font-size:12px;line-height:1.35}
-#games-play{width:100%;margin:0;padding:13px 16px;background:linear-gradient(135deg,#b8f34a,#d7ff80);color:#102b13;border:1px solid #efffc7;border-radius:11px;font-size:14px;font-weight:900;letter-spacing:.5px}
-#games-play:disabled{opacity:.7;cursor:wait}
-#games-open-browser{width:100%;margin:0;padding:12px 16px;background:#ffffff16;color:#fff;border:1px solid #8ba3bd;border-radius:11px;font-size:13px;font-weight:800}
-#games-open-browser[hidden]{display:none}
-@media(max-width:600px){#games-screen{padding:10px}.games-player-wrap{width:min(96vw,560px);max-height:calc(100dvh - 20px);padding:10px;border-radius:13px}.games-video-frame{border-radius:8px;max-height:48dvh}#games-frame{min-height:200px}.games-title{font-size:14px}}
-
-
 /* Acesso ao canal integrado à imagem principal */
 .hero{min-height:245px}
 .hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:0}
@@ -427,87 +409,25 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 <p class="status" id="form-status" role="status" aria-live="polite"></p>
 </form>
 
-<div id="games-screen" hidden role="dialog" aria-modal="true" aria-labelledby="games-title">
-  <div class="games-player-wrap">
-    <header class="games-header">
-      <h2 class="games-title" id="games-title">JOGOS DO DIA</h2>
-      <button id="games-close" type="button" aria-label="Voltar ao aplicativo">✕ VOLTAR</button>
-    </header>
-    <div class="games-video-frame"><iframe id="games-frame" title="Transmissão Jogos do Dia" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
-    <p id="games-status" role="status" aria-live="polite">A transmissão está sendo preparada. Se não começar, toque no botão abaixo.</p>
-    <button id="games-play" type="button">▶ EXECUTAR CANAL</button>
-    <button id="games-open-browser" type="button" hidden>↗ ABRIR CANAL NO NAVEGADOR</button>
-  </div>
-</div>
-
 <button id="enable-push" type="button">🔔 ATIVAR ALERTAS</button><p id="push-help" role="status" aria-live="polite">Receba avisos de novas confirmações e quando o futebol for confirmado.</p>
 <p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
 <script>
 
 const gamesButton = document.getElementById("games-button");
-const gamesScreen = document.getElementById("games-screen");
-const gamesClose = document.getElementById("games-close");
-const gamesFrame = document.getElementById("games-frame");
-const gamesStatus = document.getElementById("games-status");
-const gamesPlay = document.getElementById("games-play");
-const gamesOpenBrowser = document.getElementById("games-open-browser");
 const gamesStreamUrl = "/api/canal-direto";
 
-// Usa navegação direta no quadro interno. Assim o navegador recebe o fluxo
-// como uma navegação de mídia, sem HLS.js, fetch ou leitura de segmentos via CORS.
-function loadGamesChannel() {
-  gamesPlay.disabled = true;
-  gamesPlay.textContent = "ABRINDO CANAL...";
-  gamesStatus.textContent = "Abrindo a transmissão no player do navegador...";
-  gamesFrame.src = "about:blank";
-  window.setTimeout(() => {
-    gamesFrame.src = gamesStreamUrl;
-    gamesPlay.disabled = false;
-    gamesPlay.textContent = "↻ RECARREGAR CANAL";
-    gamesStatus.textContent = "Se a transmissão não aparecer nesta janela, use ABRIR CANAL NO NAVEGADOR.";
-  }, 80);
-}
-let gamesPreviousBodyOverflow = "";
-function closeGamesScreen() {
-  gamesScreen.hidden = true;
-  gamesFrame.src = "about:blank";
-  gamesStatus.textContent = "A transmissão está sendo preparada.";
-  gamesOpenBrowser.hidden = true;
-  gamesPlay.disabled = false;
-  gamesPlay.textContent = "▶ EXECUTAR CANAL";
-  document.body.style.overflow = gamesPreviousBodyOverflow;
-}
-gamesClose.addEventListener("click", closeGamesScreen);
-gamesPlay.addEventListener("click", loadGamesChannel);
-gamesOpenBrowser.addEventListener("click", () => {
-  window.open(gamesStreamUrl, "_blank", "noopener");
-});
-gamesScreen.addEventListener("click", event => {
-  if (event.target === gamesScreen) closeGamesScreen();
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !gamesScreen.hidden) closeGamesScreen();
-});
-// No celular, abre o endereço do canal diretamente em uma nova aba do navegador.
-// Não tenta reproduzir dentro do iframe do aplicativo.
-// No computador, mantém o pop-up pequeno que já foi aprovado no teste.
+// Abre somente o canal individual em uma janela compacta, centralizada.
+// Em navegadores móveis, a apresentação como janela ou aba depende do navegador.
 gamesButton.addEventListener("click", () => {
-  if (window.matchMedia("(max-width: 600px), (pointer: coarse)").matches) {
-    window.open(gamesStreamUrl, "_blank");
-    return;
-  }
-  const width = 480;
-  const height = 320;
-  const screenLeft = Number.isFinite(window.screen.availLeft) ? window.screen.availLeft : 0;
-  const screenTop = Number.isFinite(window.screen.availTop) ? window.screen.availTop : 0;
-  const screenRight = screenLeft + window.screen.availWidth;
-  const screenBottom = screenTop + window.screen.availHeight;
-  const centeredLeft = window.screenX + (window.outerWidth - width) / 2;
-  const centeredTop = window.screenY + (window.outerHeight - height) / 2;
-  const left = Math.round(Math.min(Math.max(centeredLeft, screenLeft), screenRight - width));
-  const top = Math.round(Math.min(Math.max(centeredTop, screenTop), screenBottom - height));
+  const mobile = window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
+  const availableWidth = Math.max(280, window.screen.availWidth || window.innerWidth);
+  const availableHeight = Math.max(240, window.screen.availHeight || window.innerHeight);
+  const width = mobile ? Math.min(420, availableWidth - 24) : 480;
+  const height = mobile ? Math.min(300, availableHeight - 100) : 320;
+  const left = Math.max(0, Math.round((availableWidth - width) / 2));
+  const top = Math.max(0, Math.round((availableHeight - height) / 2));
   const features = "popup=yes,width=" + width + ",height=" + height +
-    ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=yes";
+    ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=no,toolbar=no,menubar=no,location=no,status=no";
   window.open(gamesStreamUrl, "jogosDoDia", features);
 });
 
