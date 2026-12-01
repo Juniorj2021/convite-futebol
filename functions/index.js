@@ -316,7 +316,28 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 .participants-panel .cancel-status{min-height:0;margin:8px 0 0}
 .participants-panel .cancel-status:empty{display:none}
 .participants-panel .teams-draw{display:block;margin:28px 0 0!important}
-</style></head><body><main>
+
+/* Abertura animada do Convite Futebol */
+#football-intro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#17436b 0%,#0b2748 42%,#06152b 100%);opacity:1;visibility:visible}
+#football-intro::before,#football-intro::after{content:"";position:absolute;top:-28%;width:22%;height:85%;background:linear-gradient(180deg,#d9f3ff00,#b8f34a20 48%,#d9f3ff00);filter:blur(15px);transform:rotate(28deg);animation:intro-beam 1.9s ease-in-out both}
+#football-intro::before{left:12%;animation-delay:.08s}
+#football-intro::after{right:12%;transform:rotate(-28deg);animation-delay:.2s}
+#football-intro .intro-lights{position:absolute;inset:0;background:radial-gradient(ellipse at 12% 12%,#e6f8ff55 0,transparent 19%),radial-gradient(ellipse at 88% 12%,#e6f8ff44 0,transparent 19%);opacity:.8}
+#football-intro .intro-pitch{position:absolute;left:-15%;right:-15%;bottom:-32%;height:62%;border:2px solid #b8f34a35;border-radius:50% 50% 0 0/28% 28% 0 0;transform:perspective(260px) rotateX(24deg);background:repeating-linear-gradient(90deg,#b8f34a08 0 2px,transparent 2px 78px);box-shadow:0 -12px 65px #b8f34a12}
+#football-intro .intro-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px;text-align:center}
+#football-intro .intro-ball{font-size:clamp(76px,17vw,112px);line-height:1;filter:drop-shadow(0 12px 18px #0008);animation:intro-ball 1.45s cubic-bezier(.18,.78,.25,1) both}
+#football-intro .intro-title{margin:0;color:#fff;font-size:clamp(25px,6vw,39px);font-weight:1000;letter-spacing:clamp(2px,1vw,6px);text-shadow:0 4px 22px #0009;opacity:0;transform:translateY(18px) scale(.94);animation:intro-title .72s .68s cubic-bezier(.2,.8,.2,1) forwards}
+#football-intro .intro-subtitle{margin:-12px 0 0;color:#b8f34a;font-size:11px;font-weight:900;letter-spacing:4px;opacity:0;animation:intro-subtitle .5s 1.12s ease forwards}
+#football-intro .intro-line{width:130px;height:3px;margin-top:4px;overflow:hidden;border-radius:9px;background:#ffffff25}
+#football-intro .intro-line::after{content:"";display:block;width:45%;height:100%;border-radius:9px;background:#b8f34a;animation:intro-progress 1.55s .1s ease-in-out both}
+#football-intro.intro-leave{opacity:0;visibility:hidden;transition:opacity .38s ease,visibility .38s}
+@keyframes intro-ball{0%{opacity:0;transform:translateX(-115vw) translateY(35px) rotate(-540deg) scale(.55)}65%{opacity:1;transform:translateX(12px) translateY(-10px) rotate(35deg) scale(1.08)}82%{transform:translateX(-5px) translateY(3px) rotate(-8deg) scale(.98)}100%{opacity:1;transform:translateX(0) translateY(0) rotate(0) scale(1)}}
+@keyframes intro-title{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes intro-subtitle{to{opacity:1}}
+@keyframes intro-beam{0%{opacity:0;transform:translateY(-20%) rotate(28deg)}45%{opacity:.9}100%{opacity:.28;transform:translateY(15%) rotate(28deg)}}
+@keyframes intro-progress{0%{transform:translateX(-120%)}100%{transform:translateX(240%)}}
+@media(prefers-reduced-motion:reduce){#football-intro *{animation-duration:.01ms!important;animation-delay:0ms!important}}
+</style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><p class="intro-subtitle">CONVITE FUTEBOL</p><div class="intro-line" aria-hidden="true"></div></div></div><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><p class="schedule-title">Alterar data do futebol</p><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
 <div class="details"><div class="detail"><span class="symbol">⏰</span><span class="time-line"><strong>Horário:</strong><span class="detail-value"><span id="event-time">${esc(event.time)}</span><button class="edit-time" id="edit-time" type="button" aria-label="Editar horário" title="Editar horário">✎</button></span></span></div>
@@ -353,6 +374,13 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 <button id="enable-push" type="button">🔔 ATIVAR ALERTAS</button><p id="push-help" role="status" aria-live="polite">Receba avisos de novas confirmações e quando o futebol for confirmado.</p>
 <p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
 <script>
+const footballIntro = document.getElementById("football-intro");
+if (footballIntro) {
+  window.setTimeout(() => {
+    footballIntro.classList.add("intro-leave");
+    window.setTimeout(() => footballIntro.remove(), 420);
+  }, 2050);
+}
 window.NEXT_EVENT_DATE = "${event.eventDate}";
 const form = document.getElementById("confirm-form");
 const input = document.getElementById("participant-name");
