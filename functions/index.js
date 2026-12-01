@@ -380,13 +380,13 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 .games-panel{width:min(100%,760px);overflow:hidden;background:#102b4d;border:1px solid #ffffff35;border-radius:16px;box-shadow:0 24px 70px #000b}
 .games-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:#b8f34a;font-size:14px;letter-spacing:.5px}
 .games-close{width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #ffffff35;border-radius:9px;background:#ffffff12;color:#fff;font-size:20px;line-height:1}
-.games-video{display:block;width:100%;max-height:min(68vh,430px);aspect-ratio:16/9;background:#000;object-fit:contain}
+.games-video,.games-frame{display:block;width:100%;height:min(68vh,430px);max-height:min(68vh,430px);aspect-ratio:16/9;background:#000;object-fit:contain;border:0}
 .games-message{margin:0;padding:10px 14px;color:#d7e6f6;text-align:center;font-size:13px}
 .games-message[hidden]{display:none}
 @media(max-width:600px){
  .games-overlay{padding:14px;align-items:center}
  .games-panel{width:min(100%,520px);border-radius:14px}
- .games-video{width:100%;height:auto;max-height:42vh;aspect-ratio:16/9;object-fit:contain}
+ .games-video,.games-frame{width:100%;height:42vh;max-height:42vh;aspect-ratio:16/9;object-fit:contain}
  .games-panel-header{padding:8px 11px}
  .games-message{padding:8px 11px;font-size:12px}
 }
@@ -473,9 +473,25 @@ function openGamesPlayer() {
   document.addEventListener("keydown", gamesEscapeHandler);
   video.addEventListener("playing", () => { message.hidden = true; });
   video.addEventListener("error", () => {
-    message.hidden = false;
     const mediaError = video.error;
     const errorCode = mediaError ? mediaError.code : 0;
+    if (errorCode === 4 && !video.dataset.nativeFrameTried) {
+      video.dataset.nativeFrameTried = "1";
+      message.hidden = false;
+      message.textContent = "Tentando abrir a transmissão pelo visualizador nativo…";
+      const frame = document.createElement("iframe");
+      frame.className = "games-frame";
+      frame.title = "Transmissão Jogos do Dia";
+      frame.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("playsinline", "");
+      frame.referrerPolicy = "no-referrer";
+      frame.src = gamesStreamUrl;
+      frame.addEventListener("load", () => { message.hidden = true; });
+      video.replaceWith(frame);
+      return;
+    }
+    message.hidden = false;
     const details = {
       1: "reprodução interrompida",
       2: "falha de conexão com o servidor",
