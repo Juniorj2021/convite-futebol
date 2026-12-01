@@ -756,7 +756,16 @@ function showParticipants(data) {
     list.appendChild(li);
     return;
   }
-  data.participants.forEach(person => {
+  const alreadyDrawn = drawnNames(savedDraw);
+  const availableParticipants = data.participants.filter(person => !alreadyDrawn.has(normalizeName(person.name)));
+  if (!availableParticipants.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Todos os jogadores confirmados já foram sorteados.";
+    list.appendChild(li);
+    return;
+  }
+  availableParticipants.forEach(person => {
     const li = document.createElement("li");
     const row = document.createElement("div");
     row.className = "participant-row";
@@ -827,8 +836,8 @@ async function loadParticipants() {
     const arrivalsData = await arrivalsResponse.json();
     if (!arrivalsResponse.ok) throw new Error(arrivalsData.error || "Não foi possível carregar as chegadas.");
     arrivedNames = new Set((arrivalsData.arrivals || []).map(normalizeName));
-    showParticipants(data);
     await loadSavedDraw();
+    showParticipants(data);
   } catch (error) {
     count.textContent = "Não foi possível carregar as confirmações.";
     status.textContent = error.message;
