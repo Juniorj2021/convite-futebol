@@ -184,6 +184,10 @@ button:disabled{opacity:.65;cursor:wait}.status{min-height:22px;color:#d7e6f6;fo
 .names li{padding:0;border:0}
 .names li::marker{color:#b8f34a;font-weight:900}
 .participant-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:3px 2px;background:transparent;border:0;border-radius:0}
+/* Remove o realce azul de toque/seleção ao tocar no nome */
+.participant-row,.participant-row *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.participant-row:active,.participant-row:focus,.participant-row:focus-within{background:transparent;outline:none}
+.participant-row ::selection{background:transparent;color:inherit}
 .person-name{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;line-height:1.2}
 .cancel-button{padding:5px 8px;font-size:11px;border:0;border-radius:6px;background:#ffffff12;color:#ffd2ca}
 @media(max-width:600px){
