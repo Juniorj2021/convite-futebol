@@ -356,6 +356,20 @@ button.participants-close:focus-visible{
   font-size:24px;line-height:1;
 }
 button.participants-close:hover,button.participants-close:active{color:#b8f34a}
+
+/* Canal exclusivo de jogos */
+#games-button{width:100%;margin:10px 0 0;background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#082f49;font-weight:900;letter-spacing:.5px}
+#games-screen{position:fixed;inset:0;z-index:11000;display:flex;flex-direction:column;background:#041225;padding:clamp(10px,3vw,24px);overflow:auto}
+#games-screen[hidden]{display:none}
+.games-header{width:min(100%,1100px);margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.games-title{margin:0;color:#fff;font-size:clamp(19px,4vw,26px);font-weight:900;letter-spacing:.5px}
+#games-close{width:auto;min-width:42px;margin:0;padding:10px 14px;background:#ffffff18;color:#fff;border:1px solid #7890aa;font-size:14px}
+.games-player-wrap{width:min(100%,1100px);margin:auto;display:flex;flex-direction:column;gap:10px}
+.games-video-frame{width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 150px);background:#000;border:1px solid #ffffff25;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+#games-video{display:block;width:100%;height:100%;max-height:calc(100dvh - 150px);background:#000;object-fit:contain}
+#games-status{margin:0;min-height:20px;text-align:center;color:#c4d2e1;font-size:13px}
+@media(max-width:600px){#games-screen{padding:12px 10px}.games-header{margin-bottom:10px}.games-video-frame{border-radius:9px;aspect-ratio:16/9;max-height:none}#games-video{max-height:none}}
+
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
@@ -390,9 +404,65 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 <button id="submit-button" type="submit">CONFIRMAR MINHA PARTICIPAÇÃO</button>
 <p class="status" id="form-status" role="status" aria-live="polite"></p>
 </form>
+
+<button id="games-button" type="button">⚽ JOGOS DO DIA</button>
+<div id="games-screen" hidden role="dialog" aria-modal="true" aria-labelledby="games-title">
+  <header class="games-header">
+    <h2 class="games-title" id="games-title">JOGOS DO DIA</h2>
+    <button id="games-close" type="button" aria-label="Voltar ao aplicativo">✕ VOLTAR</button>
+  </header>
+  <div class="games-player-wrap">
+    <div class="games-video-frame"><video id="games-video" controls playsinline preload="none"></video></div>
+    <p id="games-status" role="status" aria-live="polite">Preparando transmissão...</p>
+  </div>
+</div>
+
 <button id="enable-push" type="button">🔔 ATIVAR ALERTAS</button><p id="push-help" role="status" aria-live="polite">Receba avisos de novas confirmações e quando o futebol for confirmado.</p>
 <p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script>
+
+const gamesButton = document.getElementById("games-button");
+const gamesScreen = document.getElementById("games-screen");
+const gamesClose = document.getElementById("games-close");
+const gamesVideo = document.getElementById("games-video");
+const gamesStatus = document.getElementById("games-status");
+let gamesHls = null;
+function closeGamesScreen() {
+  gamesScreen.hidden = true;
+  if (gamesHls) { gamesHls.destroy(); gamesHls = null; }
+  gamesVideo.pause();
+  gamesVideo.removeAttribute("src");
+  gamesVideo.load();
+  gamesStatus.textContent = "";
+}
+gamesButton.addEventListener("click", () => {
+  gamesScreen.hidden = false;
+  gamesStatus.textContent = "Carregando transmissão...";
+  const streamUrl = "/api/canal";
+  if (gamesVideo.canPlayType("application/vnd.apple.mpegurl")) {
+    gamesVideo.src = streamUrl;
+    gamesVideo.play().catch(() => { gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão."; });
+  } else if (window.Hls && window.Hls.isSupported()) {
+    gamesHls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+    gamesHls.loadSource(streamUrl);
+    gamesHls.attachMedia(gamesVideo);
+    gamesHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+      gamesStatus.textContent = "";
+      gamesVideo.play().catch(() => { gamesStatus.textContent = "Toque em reproduzir para iniciar a transmissão."; });
+    });
+    gamesHls.on(window.Hls.Events.ERROR, (_event, data) => {
+      if (data.fatal) gamesStatus.textContent = "Não foi possível iniciar o canal. Verifique a transmissão e tente novamente.";
+    });
+  } else {
+    gamesStatus.textContent = "Este navegador não oferece suporte à reprodução deste canal.";
+  }
+});
+gamesClose.addEventListener("click", closeGamesScreen);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !gamesScreen.hidden) closeGamesScreen();
+});
+
 const footballIntro = document.getElementById("football-intro");
 if (footballIntro) {
   window.setTimeout(() => {
