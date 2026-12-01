@@ -271,6 +271,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 /* Confirmação personalizada para exclusão de jogador */
 
 .teams-draw{margin:16px 0 0;background:#b8f34a;color:#102b13}\n.teams-undo{margin:9px 0 0;background:#d95b55;color:#fff;width:100%}\n.teams-undo[hidden]{display:none}
+.teams-draw-new{margin:9px 0 0;background:#7dd3fc;color:#082f49;width:100%}.teams-draw-new[hidden]{display:none}.draw-batch-heading{margin:14px 0 4px;padding-top:10px;border-top:1px solid #ffffff25;color:#d7e6f6;font-size:13px;letter-spacing:.5px}
 .teams-result{margin-top:14px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}
 .teams-result[hidden]{display:none}
 .teams-result h3{margin:0 0 9px;color:#b8f34a;font-size:16px}
@@ -318,6 +319,7 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
   <div class="draw-panel" role="dialog" aria-modal="true" aria-labelledby="draw-title">
     <div class="participants-header"><h2 id="draw-title">Times sorteados</h2><button class="participants-close" id="draw-close" type="button" aria-label="Voltar">✕</button></div>
     <section class="teams-result" id="teams-result" hidden aria-live="polite"></section>
+    <button class="teams-draw-new" id="teams-draw-new" type="button" hidden>⚽ SORTEAR NOVOS JOGADORES</button>
     <button class="draw-back" id="draw-back" type="button">← VOLTAR À LISTA DE JOGADORES</button>
     <button class="teams-undo" id="teams-undo" type="button" hidden>↩ DESFAZER SORTEIO E REFAZER</button>
   </div>
@@ -342,6 +344,7 @@ const list = document.getElementById("participant-list");
 const cancelStatus = document.getElementById("cancel-status");
 const teamsDraw = document.getElementById("teams-draw");
 const teamsUndo = document.getElementById("teams-undo");
+const teamsDrawNew = document.getElementById("teams-draw-new");
 const teamsResult = document.getElementById("teams-result");
 const drawScreen = document.getElementById("draw-screen");
 const drawBack = document.getElementById("draw-back");
@@ -496,47 +499,75 @@ scheduleSave.addEventListener("click", async () => {
 });
 
 let savedDraw = null;
-function hasNewPlayerSinceDraw(result) {
-  const drawn = new Set([...result.teams.flatMap(team => team.players), ...result.reserves].map(normalizeName));
-  return currentParticipants.some(person => !drawn.has(normalizeName(person.name)));
+function drawnNames(result) {
+  return new Set([...(result?.teams || []).flatMap(team => team.players), ...(result?.reserves || [])].map(normalizeName));
+}
+function pendingParticipants(result = savedDraw) {
+  const drawn = drawnNames(result);
+  return currentParticipants.filter(person => !drawn.has(normalizeName(person.name)));
+}
+function updateDrawControls() {
+  if (savedDraw) {
+    teamsDraw.disabled = false;
+    teamsDraw.textContent = "👥 VER SORTEIO";
+    teamsUndo.hidden = false;
+    const pending = pendingParticipants().length;
+    teamsDrawNew.hidden = pending === 0;
+    teamsDrawNew.disabled = pending === 0;
+    teamsDrawNew.textContent = "⚽ SORTEAR NOVOS JOGADORES (" + pending + ")";
+  } else {
+    teamsDraw.disabled = currentParticipants.length === 0;
+    teamsDraw.textContent = "⚽ SORTEAR TIMES";
+    teamsUndo.hidden = true;
+    teamsDrawNew.hidden = true;
+    teamsDrawNew.disabled = true;
+  }
+}
+function renderTeamGroup(team, parent) {
+  const section = document.createElement("section");
+  section.className = "team-group";
+  const title = document.createElement("strong");
+  title.textContent = team.name + (team.players.length < 5 ? " (" + team.players.length + " jogadores)" : "");
+  const members = document.createElement("ol");
+  members.className = "team-members";
+  team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
+  section.append(title, members);
+  parent.appendChild(section);
 }
 function renderDraw(result) {
   teamsResult.replaceChildren();
   const heading = document.createElement("h3");
   heading.textContent = "RESULTADO DO SORTEIO";
   teamsResult.appendChild(heading);
-  result.teams.forEach(team => {
-    const section = document.createElement("section");
-    section.className = "team-group";
-    const title = document.createElement("strong");
-    title.textContent = team.name;
-    const members = document.createElement("ol");
-    members.className = "team-members";
-    team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
-    section.append(title, members);
-    teamsResult.appendChild(section);
+  const batches = Array.isArray(result.batches) && result.batches.length
+    ? result.batches
+    : [{ number: 1, teams: result.teams, reserves: result.reserves, playerCount: result.teams.reduce((sum, team) => sum + team.players.length, 0) + result.reserves.length }];
+  batches.forEach(batch => {
+    const batchHeading = document.createElement("h4");
+    batchHeading.className = "draw-batch-heading";
+    batchHeading.textContent = "SORTEIO " + batch.number + " • " + batch.playerCount + (batch.playerCount === 1 ? " JOGADOR" : " JOGADORES");
+    teamsResult.appendChild(batchHeading);
+    (batch.teams || []).forEach(team => renderTeamGroup(team, teamsResult));
+    if (batch.reserves?.length) {
+      const section = document.createElement("section");
+      section.className = "team-group team-reserves";
+      const title = document.createElement("strong");
+      title.textContent = "RESERVAS (" + batch.reserves.length + ")";
+      const members = document.createElement("ol");
+      members.className = "team-members";
+      batch.reserves.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
+      section.append(title, members);
+      teamsResult.appendChild(section);
+    }
   });
-  if (result.reserves.length) {
-    const section = document.createElement("section");
-    section.className = "team-group team-reserves";
-    const title = document.createElement("strong");
-    title.textContent = "RESERVAS (" + result.reserves.length + ")";
-    const members = document.createElement("ol");
-    members.className = "team-members";
-    result.reserves.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
-    section.append(title, members);
-    teamsResult.appendChild(section);
-  }
-  if (!result.teams.length) {
+  if (!result.teams.length && !result.reserves.length) {
     const note = document.createElement("p");
     note.className = "empty";
-    note.textContent = "Ainda não há 5 participantes para formar o primeiro time. Todos ficam como reservas.";
+    note.textContent = "Ainda não há jogadores confirmados para sortear.";
     teamsResult.appendChild(note);
   }
   teamsResult.hidden = false;
-  teamsDraw.disabled = false;
-  teamsDraw.textContent = "👥 VER SORTEIO";
-  teamsUndo.hidden = false;
+  updateDrawControls();
 }
 async function loadSavedDraw() {
   try {
@@ -544,16 +575,35 @@ async function loadSavedDraw() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Não foi possível verificar o sorteio.");
     savedDraw = data.result || null;
-    teamsDraw.disabled = !!savedDraw || currentParticipants.length === 0;
-    teamsUndo.hidden = !savedDraw;
+    updateDrawControls();
     if (savedDraw) renderDraw(savedDraw);
   } catch (error) {
-    // Falha de consulta não libera um novo sorteio: a gravação no servidor continua sendo a trava definitiva.
     teamsDraw.disabled = true;
+    teamsDrawNew.disabled = true;
     teamsDraw.textContent = "VERIFICANDO SORTEIO...";
     console.error(error);
   }
 }
+async function performNewDraw() {
+  teamsDrawNew.disabled = true;
+  teamsDrawNew.textContent = "SORTEANDO NOVOS JOGADORES...";
+  try {
+    const response = await fetch("/api/sorteio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível realizar o sorteio.");
+    savedDraw = data.result;
+    renderDraw(savedDraw);
+    cancelStatus.textContent = "Novos jogadores sorteados. Os times anteriores foram mantidos.";
+  } catch (error) {
+    cancelStatus.textContent = error.message;
+    await loadSavedDraw();
+  }
+}
+teamsDrawNew.addEventListener("click", performNewDraw);
 teamsUndo.addEventListener("click", async () => {
   if (!savedDraw || teamsUndo.disabled) return;
   teamsUndo.disabled = true;
@@ -575,8 +625,7 @@ teamsUndo.addEventListener("click", async () => {
     drawScreen.hidden = true;
     participantsScreen.hidden = false;
     participantsToggle.setAttribute("aria-expanded", "true");
-    teamsDraw.disabled = currentParticipants.length === 0;
-    teamsDraw.textContent = "⚽ SORTEAR TIMES";
+    updateDrawControls();
     cancelStatus.textContent = "Sorteio desfeito. Agora é possível sortear novamente com todos os jogadores.";
   } catch (error) {
     teamsUndo.disabled = false;
@@ -584,7 +633,6 @@ teamsUndo.addEventListener("click", async () => {
     cancelStatus.textContent = error.message;
   }
 });
-
 teamsDraw.addEventListener("click", async () => {
   if (savedDraw) { openDrawScreen(); return; }
   if (!currentParticipants.length || teamsDraw.disabled) return;
