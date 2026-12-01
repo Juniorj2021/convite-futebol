@@ -338,17 +338,22 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 @keyframes intro-progress{0%{transform:translateX(-120%)}100%{transform:translateX(240%)}}
 @media(prefers-reduced-motion:reduce){#football-intro *{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
-/* Botões de fechar: somente o X, sem borda ou fundo */
-.participants-close{
+/* X de fechar sem contorno, borda, fundo ou realce do navegador */
+button.participants-close,
+button.participants-close:hover,
+button.participants-close:active,
+button.participants-close:focus,
+button.participants-close:focus-visible{
+  appearance:none;-webkit-appearance:none;
   width:32px;height:32px;min-width:32px;display:grid;place-items:center;
-  flex:none;margin:0;padding:0;background:transparent!important;
-  color:#d7e6f6;border:0!important;border-radius:50%;
-  box-shadow:none!important;font-size:24px;line-height:1;
+  flex:none;margin:0;padding:0;
+  background:transparent!important;background-image:none!important;
+  color:#d7e6f6;border:0!important;border-width:0!important;
+  border-radius:0;outline:0!important;outline-offset:0;
+  box-shadow:none!important;text-shadow:none;
+  font-size:24px;line-height:1;
 }
-.participants-close:hover,.participants-close:active{
-  background:transparent!important;color:#b8f34a;
-}
-.participants-close:focus-visible{outline:2px solid #b8f34a;outline-offset:2px}
+button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><p class="schedule-title">Alterar data do futebol</p><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
