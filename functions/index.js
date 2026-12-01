@@ -370,6 +370,8 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 #games-status{margin:0;min-height:18px;text-align:center;color:#c4d2e1;font-size:12px;line-height:1.35}
 #games-play{width:100%;margin:0;padding:13px 16px;background:linear-gradient(135deg,#b8f34a,#d7ff80);color:#102b13;border:1px solid #efffc7;border-radius:11px;font-size:14px;font-weight:900;letter-spacing:.5px}
 #games-play:disabled{opacity:.7;cursor:wait}
+#games-open-browser{width:100%;margin:0;padding:12px 16px;background:#ffffff16;color:#fff;border:1px solid #8ba3bd;border-radius:11px;font-size:13px;font-weight:800}
+#games-open-browser[hidden]{display:none}
 @media(max-width:600px){#games-screen{padding:10px}.games-player-wrap{width:min(96vw,560px);max-height:calc(100dvh - 20px);padding:10px;border-radius:13px}.games-video-frame{border-radius:8px;max-height:48dvh}#games-video{max-height:48dvh}.games-title{font-size:14px}}
 
 
@@ -434,6 +436,7 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
     <div class="games-video-frame"><video id="games-video" controls playsinline preload="none"></video></div>
     <p id="games-status" role="status" aria-live="polite">A transmissão está sendo preparada. Se não começar, toque no botão abaixo.</p>
     <button id="games-play" type="button">▶ EXECUTAR CANAL</button>
+    <button id="games-open-browser" type="button" hidden>↗ ABRIR CANAL NO NAVEGADOR</button>
   </div>
 </div>
 
@@ -448,6 +451,7 @@ const gamesClose = document.getElementById("games-close");
 const gamesVideo = document.getElementById("games-video");
 const gamesStatus = document.getElementById("games-status");
 const gamesPlay = document.getElementById("games-play");
+const gamesOpenBrowser = document.getElementById("games-open-browser");
 let gamesPlayer = null;
 
 // Mantém a janela como filha direta do body para centralizá-la na tela inteira,
@@ -467,12 +471,14 @@ function stopGamesPlayback() {
 function playGamesVideo() {
   gamesVideo.play().then(() => {
     gamesStatus.textContent = "Transmissão iniciada.";
+    gamesOpenBrowser.hidden = true;
     gamesPlay.disabled = false;
     gamesPlay.textContent = "↻ REINICIAR CANAL";
-  }).catch(() => {
-    gamesStatus.textContent = "O navegador não iniciou a reprodução. Toque novamente em EXECUTAR CANAL.";
+  }).catch(error => {
+    gamesStatus.textContent = "O player não conseguiu iniciar (" + (error.name || "erro de reprodução") + "). Tente abrir o canal diretamente no navegador.";
+    gamesOpenBrowser.hidden = false;
     gamesPlay.disabled = false;
-    gamesPlay.textContent = "▶ EXECUTAR CANAL";
+    gamesPlay.textContent = "▶ TENTAR NOVAMENTE";
   });
 }
 
@@ -516,9 +522,11 @@ function startGamesPlayback(userRequested = false) {
     });
     gamesPlayer.on(Hls.Events.ERROR, (_event, data) => {
       if (data.fatal) {
-        gamesStatus.textContent = "O canal não iniciou. Toque em EXECUTAR CANAL para tentar novamente.";
+        const detail = data.details || data.type || "falha na transmissão";
+        gamesStatus.textContent = "O player não conseguiu carregar o vídeo (" + detail + "). Você pode abrir o canal diretamente no navegador.";
+        gamesOpenBrowser.hidden = false;
         gamesPlay.disabled = false;
-        gamesPlay.textContent = "▶ EXECUTAR CANAL";
+        gamesPlay.textContent = "▶ TENTAR NOVAMENTE";
       }
     });
     gamesPlayer.loadSource(streamUrl);
@@ -535,6 +543,7 @@ function closeGamesScreen() {
   gamesScreen.hidden = true;
   stopGamesPlayback();
   gamesStatus.textContent = "A transmissão está sendo preparada. Se não começar, toque no botão abaixo.";
+  gamesOpenBrowser.hidden = true;
   gamesPlay.disabled = false;
   gamesPlay.textContent = "▶ EXECUTAR CANAL";
 }
@@ -549,6 +558,10 @@ gamesPlay.addEventListener("click", () => {
   } else {
     startGamesPlayback(true);
   }
+});
+gamesOpenBrowser.addEventListener("click", () => {
+  // Abre somente o endpoint do canal individual configurado no servidor.
+  window.open("/api/canal-direto", "_blank", "noopener");
 });
 gamesClose.addEventListener("click", closeGamesScreen);
 document.addEventListener("keydown", event => {
