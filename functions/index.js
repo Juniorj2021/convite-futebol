@@ -475,9 +475,15 @@ function closeGamesScreen() {
   gamesPlay.disabled = false;
   gamesPlay.textContent = "▶ ABRIR CANAL";
 }
-// Abre o canal diretamente em uma nova aba do navegador, sem tela intermediária.
+// Abre o canal em uma janela pop-up pequena, centralizada e à frente do app.
 gamesButton.addEventListener("click", () => {
-  window.open(gamesStreamUrl, "_blank", "noopener");
+  const width = 480;
+  const height = 320;
+  const left = Math.max(0, Math.round((window.screen.availWidth - width) / 2));
+  const top = Math.max(0, Math.round((window.screen.availHeight - height) / 2));
+  const features = "popup=yes,width=" + width + ",height=" + height +
+    ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=yes";
+  window.open(gamesStreamUrl, "jogosDoDia", features);
 });
 
 const footballIntro = document.getElementById("football-intro");
