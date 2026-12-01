@@ -475,18 +475,9 @@ function closeGamesScreen() {
   gamesPlay.disabled = false;
   gamesPlay.textContent = "▶ ABRIR CANAL";
 }
+// Abre o canal diretamente em uma nova aba do navegador, sem tela intermediária.
 gamesButton.addEventListener("click", () => {
-  gamesScreen.hidden = false;
-  gamesOpenBrowser.hidden = false;
-  loadGamesChannel();
-});
-gamesPlay.addEventListener("click", loadGamesChannel);
-gamesOpenBrowser.addEventListener("click", () => {
   window.open(gamesStreamUrl, "_blank", "noopener");
-});
-gamesClose.addEventListener("click", closeGamesScreen);
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !gamesScreen.hidden) closeGamesScreen();
 });
 
 const footballIntro = document.getElementById("football-intro");
