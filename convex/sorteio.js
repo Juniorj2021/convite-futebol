@@ -120,24 +120,52 @@ export const drawForEvent = internalMutation({
       [names[i], names[j]] = [names[j], names[i]];
     }
 
-    const firstTeamIndex = saved.teams.length;
+    // Primeiro completa os times anteriores que ficaram com menos de 5 jogadores.
+    // Só depois cria novos times, sempre com 5 jogadores cada.
+    let nextNames = [...names];
+    const completedTeams = saved.teams.map(team => {
+      const players = [...team.players];
+      while (players.length < 5 && nextNames.length) players.push(nextNames.shift());
+      return { ...team, players };
+    });
+
+    const firstTeamIndex = completedTeams.length;
     const newTeams = [];
-    for (let i = 0; i < names.length; i += 5) {
-      newTeams.push({ name: teamName(firstTeamIndex + newTeams.length), players: names.slice(i, i + 5) });
+    while (nextNames.length >= 5) {
+      newTeams.push({
+        name: teamName(firstTeamIndex + newTeams.length),
+        players: nextNames.splice(0, 5),
+      });
     }
+
+    // O restante permanece como reserva; não cria time incompleto.
+    const newReserves = nextNames;
     const drawnAt = Date.now();
-    const batch = {
-      number: saved.batches.length + 1,
-      teams: newTeams,
-      reserves: [],
-      drawnAt,
-      playerCount: names.length,
-    };
+
+    // Atualiza a visualização histórica dos times existentes para mostrar as vagas preenchidas.
+    const updatedTeamsByName = new Map(completedTeams.map(team => [team.name, team]));
+    const updatedBatches = saved.batches.map(batch => ({
+      ...batch,
+      teams: batch.teams.map(team => updatedTeamsByName.get(team.name) || team),
+    }));
+
+    // Só registra uma nova etapa quando houver novos times; completar um time antigo
+    // não deve gerar uma etapa vazia na tela.
+    if (newTeams.length || newReserves.length) {
+      updatedBatches.push({
+        number: updatedBatches.length + 1,
+        teams: newTeams,
+        reserves: newReserves,
+        drawnAt,
+        playerCount: newTeams.reduce((sum, team) => sum + team.players.length, 0) + newReserves.length,
+      });
+    }
+
     const result = {
       eventDate: args.eventDate,
-      teams: [...saved.teams, ...newTeams],
-      reserves: saved.reserves,
-      batches: [...saved.batches, batch],
+      teams: [...completedTeams, ...newTeams],
+      reserves: [...saved.reserves, ...newReserves],
+      batches: updatedBatches,
       drawnAt,
     };
 
