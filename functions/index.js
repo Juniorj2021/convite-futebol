@@ -303,10 +303,9 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 .arrival-control span{cursor:pointer}
 .arrival-count{color:#b8f34a;font-size:12px;font-weight:800;margin:0 0 10px}
 @media(max-width:600px){.arrival-control{font-size:10px;gap:4px}.arrival-control input{width:16px;height:16px}}
-/* Mantém o painel alto e fixa o botão na parte inferior, em vez de apenas aumentar a margem */
-.participants-panel{display:flex;flex-direction:column;min-height:calc(100dvh - 48px)}
-.participants-panel .teams-draw{margin-top:auto!important;flex:0 0 auto}
-@media(max-width:600px){.participants-panel{min-height:calc(100dvh - 24px)}}
+/* Botão mais próximo da borda inferior do quadro, sem esticar o painel até a tela */
+.participants-panel{display:block;min-height:0;padding-bottom:4px!important}
+.participants-panel .teams-draw{display:block;margin:42px 0 0!important}
 </style></head><body><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><p class="schedule-title">Alterar data do futebol</p><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
