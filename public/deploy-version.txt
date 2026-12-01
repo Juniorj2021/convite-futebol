@@ -7,3 +7,4 @@ Tela de sorteio com retorno por botão e tecla Esc.
 Ajuste de espaçamento igual acima e abaixo do status de futebol confirmado em celular e desktop.
 Sorteio incremental por chegada: novos jogadores formam novos times incompletos ou completos, sem alterar os anteriores.
 Indicador de quantidade de novos jogadores aguardando sorteio.
+Marcação individual de chegada ao campo e sorteio incremental apenas dos jogadores presentes.
