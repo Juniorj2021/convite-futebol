@@ -1,0 +1,20 @@
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=UTF-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+}
+export async function onRequest(context) {
+  const base = "https://reminiscent-oyster-516.convex.site";
+  try {
+    if (context.request.method === "GET") {
+      const eventDate = new URL(context.request.url).searchParams.get("eventDate");
+      const response = await fetch(base + "/chegadas?eventDate=" + encodeURIComponent(eventDate || ""));
+      return json(await response.json(), response.status);
+    }
+    if (context.request.method === "POST") {
+      let body;
+      try { body = await context.request.json(); } catch { return json({ error: "Dados inválidos." }, 400); }
+      const response = await fetch(base + "/chegadas", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) });
+      return json(await response.json(), response.status);
+    }
+    return json({ error: "Método não permitido." }, 405);
+  } catch { return json({ error: "Não foi possível atualizar as chegadas. Tente novamente." }, 502); }
+}
