@@ -131,7 +131,7 @@ export const drawForEvent = internalMutation({
 
     const firstTeamIndex = completedTeams.length;
     const newTeams = [];
-    while (nextNames.length >= 5) {
+    while (nextNames.length > 0) {
       newTeams.push({
         name: teamName(firstTeamIndex + newTeams.length),
         players: nextNames.splice(0, 5),
