@@ -370,8 +370,26 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 #games-status{margin:0;min-height:20px;text-align:center;color:#c4d2e1;font-size:13px}
 @media(max-width:600px){#games-screen{padding:12px 10px}.games-header{margin-bottom:10px}.games-video-frame{border-radius:9px;aspect-ratio:16/9;max-height:none}#games-video{max-height:none}}
 
+
+/* Acesso ao canal integrado à imagem principal */
+.hero{min-height:245px}
+.hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+#games-button{width:auto;min-width:164px;margin:14px 0 0;padding:9px 15px;background:linear-gradient(135deg,#b8f34a,#d7ff80);color:#102b13;border:1px solid #efffc7;border-radius:11px;box-shadow:0 5px 18px #0007;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:900;line-height:1.1;letter-spacing:.45px}
+#games-button small{font-size:10px;font-weight:800;letter-spacing:1.4px}
+#games-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:600px){
+ .hero{min-height:clamp(225px,31svh,270px);padding:18px}
+ #games-button{margin-top:12px;padding:9px 14px;min-width:154px}
+}
+@media(max-width:600px) and (max-height:720px){
+ .hero{min-height:220px}
+}
+@media(min-width:601px) and (max-height:900px){
+ .hero{min-height:215px;padding:16px 22px}
+}
+
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
-<section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1></div></section>
+<section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
 <div class="details"><div class="detail"><span class="symbol">⏰</span><span class="time-line"><strong>Horário:</strong><span class="detail-value"><span id="event-time">${esc(event.time)}</span><button class="edit-time" id="edit-time" type="button" aria-label="Editar horário" title="Editar horário">✎</button></span></span></div>
 <div class="detail"><span class="symbol">📍</span><span class="time-line"><strong>Local:</strong><span class="detail-value"><span id="event-location">Campo do Corujão</span><button class="edit-time" id="edit-location" type="button" aria-label="Editar local" title="Editar local">✎</button></span></span></div></div>
@@ -405,7 +423,6 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 <p class="status" id="form-status" role="status" aria-live="polite"></p>
 </form>
 
-<button id="games-button" type="button">⚽ JOGOS DO DIA</button>
 <div id="games-screen" hidden role="dialog" aria-modal="true" aria-labelledby="games-title">
   <header class="games-header">
     <h2 class="games-title" id="games-title">JOGOS DO DIA</h2>
