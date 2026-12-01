@@ -374,6 +374,17 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
  .hero{min-height:215px;padding:16px 22px}
 }
 
+
+/* Player compacto dentro do convite, sem abrir outra aba */
+.games-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:#020b17dd;backdrop-filter:blur(5px)}
+.games-panel{width:min(100%,760px);overflow:hidden;background:#102b4d;border:1px solid #ffffff35;border-radius:16px;box-shadow:0 24px 70px #000b}
+.games-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:#b8f34a;font-size:14px;letter-spacing:.5px}
+.games-close{width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #ffffff35;border-radius:9px;background:#ffffff12;color:#fff;font-size:20px;line-height:1}
+.games-video{display:block;width:100%;max-height:min(68vh,430px);aspect-ratio:16/9;background:#000;object-fit:contain}
+.games-message{margin:0;padding:10px 14px;color:#d7e6f6;text-align:center;font-size:13px}
+.games-message[hidden]{display:none}
+@media(max-width:600px){.games-overlay{padding:12px}.games-panel{width:100%;border-radius:14px}.games-video{max-height:55vh}.games-panel-header{padding:8px 11px}}
+
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
 <section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
@@ -415,21 +426,99 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 const gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
+let gamesHls = null;
+let gamesOverlay = null;
 
-// Abre somente o canal individual em uma janela compacta, centralizada.
-// Em navegadores móveis, a apresentação como janela ou aba depende do navegador.
-gamesButton.addEventListener("click", () => {
-  const mobile = window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
-  const availableWidth = Math.max(280, window.screen.availWidth || window.innerWidth);
-  const availableHeight = Math.max(240, window.screen.availHeight || window.innerHeight);
-  const width = mobile ? Math.min(420, availableWidth - 24) : 480;
-  const height = mobile ? Math.min(300, availableHeight - 100) : 320;
-  const left = Math.max(0, Math.round((availableWidth - width) / 2));
-  const top = Math.max(0, Math.round((availableHeight - height) / 2));
-  const features = "popup=yes,width=" + width + ",height=" + height +
-    ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=no,toolbar=no,menubar=no,location=no,status=no";
-  window.open(gamesStreamUrl, "jogosDoDia", features);
-});
+function closeGamesPlayer() {
+  if (!gamesOverlay) return;
+  const video = gamesOverlay.querySelector("video");
+  if (gamesHls) { gamesHls.destroy(); gamesHls = null; }
+  if (video) { video.pause(); video.removeAttribute("src"); video.load(); }
+  gamesOverlay.remove();
+  gamesOverlay = null;
+  document.body.style.overflow = "";
+}
+
+function openGamesPlayer() {
+  if (gamesOverlay) return;
+  gamesOverlay = document.createElement("div");
+  gamesOverlay.className = "games-overlay";
+  gamesOverlay.innerHTML = `
+    <section class="games-panel" role="dialog" aria-modal="true" aria-label="Jogos do Dia">
+      <header class="games-panel-header">
+        <strong>⚽ JOGOS DO DIA</strong>
+        <button class="games-close" type="button" aria-label="Fechar player">✕</button>
+      </header>
+      <video class="games-video" controls playsinline webkit-playsinline preload="none"></video>
+      <p class="games-message" role="status">Preparando transmissão…</p>
+    </section>`;
+  document.body.appendChild(gamesOverlay);
+  document.body.style.overflow = "hidden";
+  const video = gamesOverlay.querySelector("video");
+  const message = gamesOverlay.querySelector(".games-message");
+  const close = gamesOverlay.querySelector(".games-close");
+  close.addEventListener("click", closeGamesPlayer);
+  gamesOverlay.addEventListener("click", event => { if (event.target === gamesOverlay) closeGamesPlayer(); });
+  document.addEventListener("keydown", onGamesEscape);
+  function onGamesEscape(event) {
+    if (event.key === "Escape" && gamesOverlay) {
+      document.removeEventListener("keydown", onGamesEscape);
+      closeGamesPlayer();
+    }
+  }
+  video.addEventListener("playing", () => { message.hidden = true; });
+  video.addEventListener("error", () => {
+    message.hidden = false;
+    message.textContent = "Não foi possível reproduzir neste navegador. Verifique a transmissão e tente novamente.";
+  });
+
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    // Safari no iPhone reproduz HLS diretamente pelo elemento de vídeo.
+    video.src = gamesStreamUrl;
+    video.load();
+    message.textContent = "Toque em reproduzir para iniciar.";
+    return;
+  }
+
+  const startHls = () => {
+    if (window.Hls && Hls.isSupported()) {
+      gamesHls = new Hls({ enableWorker: true, lowLatencyMode: true });
+      gamesHls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) {
+          message.hidden = false;
+          message.textContent = data.type === Hls.ErrorTypes.NETWORK_ERROR
+            ? "O servidor não liberou a transmissão para o player incorporado (rede/CORS)."
+            : "A transmissão apresentou um erro de reprodução.";
+          gamesHls.destroy();
+          gamesHls = null;
+        }
+      });
+      gamesHls.loadSource(gamesStreamUrl);
+      gamesHls.attachMedia(video);
+      message.textContent = "Toque em reproduzir para iniciar.";
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = gamesStreamUrl;
+      video.load();
+      message.textContent = "Toque em reproduzir para iniciar.";
+    } else {
+      message.textContent = "Este navegador não oferece suporte à reprodução HLS.";
+    }
+  };
+
+  if (window.Hls) {
+    startHls();
+  } else {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js";
+    script.onload = startHls;
+    script.onerror = () => { message.textContent = "Não foi possível carregar o mecanismo de vídeo."; };
+    document.head.appendChild(script);
+  }
+}
+
+gamesButton.addEventListener("click", openGamesPlayer);
 
 const footballIntro = document.getElementById("football-intro");
 if (footballIntro) {
