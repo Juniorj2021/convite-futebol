@@ -175,6 +175,41 @@ export const drawForEvent = internalMutation({
   },
 });
 
+
+export const adjustTeamsForEvent = internalMutation({
+  args: { eventDate: v.string(), teams: v.array(teamValidator), reserves: v.array(v.string()) },
+  returns: v.object({ updated: v.boolean(), result: resultValidator }),
+  handler: async (ctx, args) => {
+    const key = keyFor(args.eventDate);
+    const row = await ctx.db.query("configuracoes").withIndex("by_key", q => q.eq("key", key)).first();
+    if (!row) throw new Error("Não existe sorteio salvo para este jogo.");
+    const saved = parseResult(row.value);
+    if (!saved) throw new Error("Não foi possível validar o sorteio salvo.");
+    const allNames = [...args.teams.flatMap(team => team.players), ...args.reserves];
+    const unique = new Set(allNames.map(normalizeName));
+    const original = [...saved.teams.flatMap(team => team.players), ...saved.reserves];
+    if (unique.size !== allNames.length || allNames.length !== original.length ||
+        original.some(name => !unique.has(normalizeName(name)))) {
+      throw new Error("Ajuste inválido: cada jogador deve permanecer em apenas um time ou nas reservas.");
+    }
+    const assignment = new Map();
+    args.teams.forEach(team => team.players.forEach(name => assignment.set(normalizeName(name), team.name)));
+    const teams = saved.teams.map(team => ({
+      ...team,
+      players: allNames.filter(name => assignment.get(normalizeName(name)) === team.name)
+    }));
+    const reserves = args.reserves;
+    const batches = saved.batches.map(batch => ({
+      ...batch,
+      teams: batch.teams.map(team => ({ ...team, players: team.players.filter(name => assignment.get(normalizeName(name)) === team.name) })),
+      reserves: batch.reserves.filter(name => reserves.some(x => normalizeName(x) === normalizeName(name)))
+    }));
+    const result = { ...saved, teams, reserves, batches };
+    await ctx.db.patch(row._id, { value: JSON.stringify(result) });
+    return { updated: true, result };
+  },
+});
+
 export const undoForNewParticipant = internalMutation({
   args: { eventDate: v.string() },
   returns: v.object({ undone: v.boolean() }),
