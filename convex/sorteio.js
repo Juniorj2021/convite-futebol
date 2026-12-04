@@ -176,7 +176,7 @@ export const drawForEvent = internalMutation({
 });
 
 
-export const adjustTeamsForEvent = internalMutation({
+// Permite transferir jogadores entre equipes mantendo o sorteio e a confirmação salvos.\nexport const adjustTeamsForEvent = internalMutation({
   args: { eventDate: v.string(), teams: v.array(teamValidator), reserves: v.array(v.string()) },
   returns: v.object({ updated: v.boolean(), result: resultValidator }),
   handler: async (ctx, args) => {
