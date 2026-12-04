@@ -77,7 +77,8 @@ button{width:100%;border:0;cursor:pointer;text-align:center;background:#b8f34a;c
 button:disabled{opacity:.65;cursor:wait}
 /* Botões de sorteio aguardando jogadores: não usar cursor de carregamento */
 .teams-draw:disabled,.teams-draw-new:disabled{cursor:not-allowed}.status{min-height:22px;color:#d7e6f6;font-size:14px;margin:10px 0 0}
-.participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.draw-screen{position:fixed;inset:0;z-index:22;background:#041225f5;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.draw-screen[hidden]{display:none}.draw-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:linear-gradient(160deg,#15385f,#102b4d 55%);border:1px solid #ffffff35;border-radius:18px;box-shadow:0 20px 60px #0009}.draw-panel{padding:8px}.draw-panel .participants-header{margin:0!important;padding:0;gap:6px}.draw-panel .participants-header h2{font-size:16px;line-height:1.1;margin:0}.draw-panel .participants-close{padding:5px 8px}.draw-panel .teams-result{margin:-4px 0 0!important;padding:3px 5px}.draw-panel .teams-result h3{margin:0 0 2px;font-size:13px;line-height:1.1}.draw-panel .team-group{padding:4px 0}.draw-panel .team-group strong{margin-bottom:2px;font-size:13px}.draw-panel .team-members{gap:1px;padding-left:19px;font-size:13px}.draw-panel .teams-draw-new,.draw-panel .draw-back,.draw-panel .teams-undo{margin-top:5px;padding:9px 10px}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px 20px 12px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel .teams-draw{margin-top:28px}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
+.participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.draw-screen{position:fixed;inset:0;z-index:22;background:#041225f5;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.draw-screen[hidden]{display:none}.draw-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:linear-gradient(160deg,#15385f,#102b4d 55%);border:1px solid #ffffff35;border-radius:18px;box-shadow:0 20px 60px #0009}.draw-panel{padding:8px}.draw-panel .participants-header{margin:0!important;padding:0;gap:6px}.draw-panel .participants-header h2{font-size:16px;line-height:1.1;margin:0}.draw-panel .participants-close{padding:5px 8px}.draw-panel .teams-result{margin:-4px 0 0!important;padding:3px 5px}.draw-panel .teams-result h3{margin:0 0 2px;font-size:13px;line-height:1.1}.draw-panel .team-group{padding:4px 0}.draw-panel .team-group strong{margin-bottom:2px;font-size:13px}.draw-panel .team-members{gap:1px;padding-left:19px;font-size:13px}.draw-panel .teams-draw-new,.draw-panel .draw-back,.draw-panel .teams-undo,.draw-panel .team-adjust-btn{margin-top:5px;padding:9px 10px}
+.team-members li{touch-action:pan-y}.team-adjust-active .team-members li{padding:5px 7px;margin:2px 0;border:1px dashed #b8f34a55;border-radius:7px;background:#ffffff0b;cursor:grab;touch-action:none}.team-adjust-active .team-group{border:1px dashed #b8f34a55;border-radius:9px;padding:6px}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-note{font-size:12px;color:#d7e6f6;margin:4px 0;text-align:center}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px 20px 12px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel .teams-draw{margin-top:28px}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
 .date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.schedule-editor-header .schedule-title{margin:0}.schedule-close{width:30px;height:30px;min-width:30px;margin:0;padding:0;display:grid;place-items:center;background:transparent!important;color:#d7e6f6;border:0!important;border-radius:0;box-shadow:none!important;font-size:22px;line-height:1}.schedule-close:hover,.schedule-close:active{background:transparent!important;color:#b8f34a}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
 #enable-push{background:#d7e8ff;color:#102b4d;border:1px solid #9bb9d8;font-size:13px;padding:11px 14px;margin-top:16px}
 #push-help{color:#b7c6d8;font-size:11px;line-height:1.35;text-align:center;margin:7px 0 0}
@@ -613,7 +614,60 @@ scheduleSave.addEventListener("click", async () => {
 });
 
 let savedDraw = null;
-function drawnNames(result) {
+
+let teamAdjustMode = false;
+let stagedDraw = null;
+let draggedPlayer = "";
+teamsResult.addEventListener("dragstart", event => {
+  const item = event.target.closest("li[data-player]");
+  if (!teamAdjustMode || !item) return;
+  draggedPlayer = item.dataset.player;
+  event.dataTransfer?.setData("text/plain", draggedPlayer);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+});
+teamsResult.addEventListener("dragover", event => {
+  if (!teamAdjustMode || !draggedPlayer) return;
+  const target = event.target.closest(".team-group:not(.team-reserves)");
+  if (target) { event.preventDefault(); target.classList.add("drop-target"); }
+});
+teamsResult.addEventListener("dragleave", event => {
+  const target = event.target.closest(".team-group");
+  if (target && !target.contains(event.relatedTarget)) target.classList.remove("drop-target");
+});
+teamsResult.addEventListener("drop", event => {
+  if (!teamAdjustMode || !draggedPlayer || !stagedDraw) return;
+  event.preventDefault();
+  const target = event.target.closest(".team-group:not(.team-reserves)");
+  teamsResult.querySelectorAll(".drop-target").forEach(el => el.classList.remove("drop-target"));
+  if (!target) return;
+  const teamName = target.querySelector("strong")?.textContent?.split(" (")[0];
+  const source = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(draggedPlayer)));
+  const destination = stagedDraw.teams.find(team => team.name === teamName);
+  if (!source || !destination || source === destination) { draggedPlayer = ""; return; }
+  source.players = source.players.filter(name => normalizeName(name) !== normalizeName(draggedPlayer));
+  destination.players.push(draggedPlayer);
+  draggedPlayer = "";
+  renderDraw(stagedDraw);
+});
+async function saveTeamAdjustments() {
+  const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
+  if (confirm) { confirm.disabled = true; confirm.textContent = "SALVANDO AJUSTES..."; }
+  try {
+    const response = await fetch("/api/sorteio", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "adjustTeams", eventDate: window.NEXT_EVENT_DATE, teams: stagedDraw.teams, reserves: stagedDraw.reserves })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível salvar as mudanças.");
+    savedDraw = data.result; stagedDraw = null; teamAdjustMode = false;
+    renderDraw(savedDraw);
+    cancelStatus.textContent = "Mudanças nos times confirmadas e salvas.";
+  } catch (error) {
+    cancelStatus.textContent = error.message;
+    if (confirm) { confirm.disabled = false; confirm.textContent = "✓ CONFIRMAR MUDANÇAS"; }
+  }
+}
+\nfunction drawnNames(result) {
   return new Set([...(result?.teams || []).flatMap(team => team.players), ...(result?.reserves || [])].map(normalizeName));
 }
 function pendingParticipants(result = savedDraw) {
@@ -644,7 +698,7 @@ function renderTeamGroup(team, parent) {
   title.textContent = team.name + (team.players.length < 5 ? " (" + team.players.length + " jogadores)" : "");
   const members = document.createElement("ol");
   members.className = "team-members";
-  team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; members.appendChild(item); });
+  team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; item.dataset.player = name; item.draggable = teamAdjustMode; members.appendChild(item); });
   section.append(title, members);
   parent.appendChild(section);
 }
