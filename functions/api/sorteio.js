@@ -36,23 +36,9 @@ export async function onRequest(context) {
     if (context.request.method === "POST") {
       let body;
       try { body = await context.request.json(); } catch { return json({ error: "Dados inválidos." }, 400); }
-      if (body?.action !== "adjustTeams") return json({ error: "Ação inválida." }, 400);\n      const response = await fetch(base + "/sorteio/ajustar", {
+      const endpoint = body?.action === "adjustTeams" ? "/sorteio/ajustar" : "/sorteio";
+      const response = await fetch(base + endpoint, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(body)
-      });
-      return json(await response.json(), response.status);
-    }
-
-    if (context.request.method === "POST") {
-      let body;
-      try {
-        body = await context.request.json();
-      } catch {
-        return json({ error: "Dados inválidos." }, 400);
-      }
-      const response = await fetch(base + "/sorteio", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(body)
       });
       return json(await response.json(), response.status);
