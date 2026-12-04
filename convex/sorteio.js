@@ -176,7 +176,8 @@ export const drawForEvent = internalMutation({
 });
 
 
-// Permite transferir jogadores entre equipes mantendo o sorteio e a confirmação salvos.\nexport const adjustTeamsForEvent = internalMutation({
+// Permite transferir jogadores entre equipes mantendo o sorteio e a confirmação salvos.
+export const adjustTeamsForEvent = internalMutation({
   args: { eventDate: v.string(), teams: v.array(teamValidator), reserves: v.array(v.string()) },
   returns: v.object({ updated: v.boolean(), result: resultValidator }),
   handler: async (ctx, args) => {
@@ -199,7 +200,11 @@ export const drawForEvent = internalMutation({
       players: allNames.filter(name => assignment.get(normalizeName(name)) === team.name)
     }));
     const reserves = args.reserves;
-    const batches = [{\n      number: 1, teams, reserves, drawnAt: Date.now(),\n      playerCount: teams.reduce((sum, team) => sum + team.players.length, 0) + reserves.length\n    }];\n    const result = { ...saved, teams, reserves, batches };
+    const batches = [{
+      number: 1, teams, reserves, drawnAt: Date.now(),
+      playerCount: teams.reduce((sum, team) => sum + team.players.length, 0) + reserves.length
+    }];
+    const result = { ...saved, teams, reserves, batches };
     await ctx.db.patch(row._id, { value: JSON.stringify(result) });
     return { updated: true, result };
   },
