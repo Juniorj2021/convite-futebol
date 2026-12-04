@@ -62,8 +62,7 @@ export async function onRequest(context) {
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071a33;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
 main{width:min(100%,620px);overflow:hidden;border-radius:22px;background:#102b4d;box-shadow:0 20px 60px #0006}
-.main-close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;min-width:36px;margin:0;padding:0;display:grid;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#071a33c9;color:#fff;font-size:22px;line-height:1;box-shadow:none}.main-close:hover,.main-close:active{background:#071a33;color:#b8f34a}
-.app-exit-screen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center;background:#071a33;color:#fff}.app-exit-screen[hidden]{display:none}.app-exit-screen h2{margin:0;font-size:26px}.app-exit-screen p{margin:0;color:#d7e6f6}.app-exit-screen button{max-width:260px}.hero{position:relative;min-height:250px;background:linear-gradient(0deg,#071a33ee,#071a3330);display:flex;align-items:end;padding:28px;isolation:isolate;overflow:hidden}.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
+ .hero{position:relative;min-height:250px;background:linear-gradient(0deg,#071a33ee,#071a3330);display:flex;align-items:end;padding:28px;isolation:isolate;overflow:hidden}.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
 .tag{display:inline-block;background:#b8f34a;color:#102b13;font-size:12px;font-weight:800;letter-spacing:1.5px;padding:8px 12px;border-radius:30px;margin-bottom:12px}
 h1{font-size:clamp(34px,8vw,54px);line-height:.98;margin:0;font-weight:900;letter-spacing:-1.5px}
 .content{padding:28px}.date{color:#b8f34a;font-weight:800;font-size:18px;text-transform:capitalize;margin:0 0 22px}
@@ -377,8 +376,8 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 }
 
 
-</style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main id="main-app">
-<section class="hero"><button id="main-close" class="main-close" type="button" aria-label="Encerrar aplicativo">×</button><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
+</style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
+<section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
 <section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
 <div class="details"><div class="detail"><span class="symbol">⏰</span><span class="time-line"><strong>Horário:</strong><span class="detail-value"><span id="event-time">${esc(event.time)}</span><button class="edit-time" id="edit-time" type="button" aria-label="Editar horário" title="Editar horário">✎</button></span></span></div>
 <div class="detail"><span class="symbol">📍</span><span class="time-line"><strong>Local:</strong><span class="detail-value"><span id="event-location">Campo do Corujão</span><button class="edit-time" id="edit-location" type="button" aria-label="Editar local" title="Editar local">✎</button></span></span></div></div>
@@ -413,10 +412,10 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 </form>
 
 <button id="enable-push" type="button">🔔 ATIVAR ALERTAS</button><p id="push-help" role="status" aria-live="polite">Receba avisos de novas confirmações e quando o futebol for confirmado.</p>
-<p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main><div id="app-exit-screen" class="app-exit-screen" hidden><h2>Aplicativo encerrado</h2><p>Você pode reabrir quando quiser.</p><button id="app-reopen" type="button">REABRIR APP</button></div>
+<p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
 <script>
 
-const mainCloseButton = document.getElementById("main-close");\nconst mainApp = document.getElementById("main-app");\nconst appExitScreen = document.getElementById("app-exit-screen");\nconst appReopenButton = document.getElementById("app-reopen");\nmainCloseButton?.addEventListener("click", () => {\n  try { window.close(); } catch {}\n  mainApp.hidden = true;\n  appExitScreen.hidden = false;\n});\nappReopenButton?.addEventListener("click", () => { appExitScreen.hidden = true; mainApp.hidden = false; });\n\nconst gamesButton = document.getElementById("games-button");
+const gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
 function openGamesPlayer() {
   // Abre a transmissão diretamente no navegador, como na versão que funcionava.
