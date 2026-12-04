@@ -199,12 +199,7 @@ export const drawForEvent = internalMutation({
       players: allNames.filter(name => assignment.get(normalizeName(name)) === team.name)
     }));
     const reserves = args.reserves;
-    const batches = saved.batches.map(batch => ({
-      ...batch,
-      teams: batch.teams.map(team => ({ ...team, players: team.players.filter(name => assignment.get(normalizeName(name)) === team.name) })),
-      reserves: batch.reserves.filter(name => reserves.some(x => normalizeName(x) === normalizeName(name)))
-    }));
-    const result = { ...saved, teams, reserves, batches };
+    const batches = [{\n      number: 1, teams, reserves, drawnAt: Date.now(),\n      playerCount: teams.reduce((sum, team) => sum + team.players.length, 0) + reserves.length\n    }];\n    const result = { ...saved, teams, reserves, batches };
     await ctx.db.patch(row._id, { value: JSON.stringify(result) });
     return { updated: true, result };
   },
