@@ -62,7 +62,8 @@ export async function onRequest(context) {
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071a33;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
 main{width:min(100%,620px);overflow:hidden;border-radius:22px;background:#102b4d;box-shadow:0 20px 60px #0006}
-.hero{position:relative;min-height:250px;background:linear-gradient(0deg,#071a33ee,#071a3330);display:flex;align-items:end;padding:28px;isolation:isolate;overflow:hidden}.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
+.main-close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;min-width:36px;margin:0;padding:0;display:grid;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#071a33c9;color:#fff;font-size:22px;line-height:1;box-shadow:none}.main-close:hover,.main-close:active{background:#071a33;color:#b8f34a}
+.app-exit-screen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center;background:#071a33;color:#fff}.app-exit-screen[hidden]{display:none}.app-exit-screen h2{margin:0;font-size:26px}.app-exit-screen p{margin:0;color:#d7e6f6}.app-exit-screen button{max-width:260px}.hero{position:relative;min-height:250px;background:linear-gradient(0deg,#071a33ee,#071a3330);display:flex;align-items:end;padding:28px;isolation:isolate;overflow:hidden}.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
 .tag{display:inline-block;background:#b8f34a;color:#102b13;font-size:12px;font-weight:800;letter-spacing:1.5px;padding:8px 12px;border-radius:30px;margin-bottom:12px}
 h1{font-size:clamp(34px,8vw,54px);line-height:.98;margin:0;font-weight:900;letter-spacing:-1.5px}
 .content{padding:28px}.date{color:#b8f34a;font-weight:800;font-size:18px;text-transform:capitalize;margin:0 0 22px}
@@ -415,7 +416,7 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 <p class="foot">Sua confirmação ficará visível para os demais participantes.</p></section></main>
 <script>
 
-const gamesButton = document.getElementById("games-button");
+const mainCloseButton = document.getElementById("main-close");\nconst mainApp = document.getElementById("main-app");\nconst appExitScreen = document.getElementById("app-exit-screen");\nconst appReopenButton = document.getElementById("app-reopen");\nmainCloseButton?.addEventListener("click", () => {\n  try { window.close(); } catch {}\n  mainApp.hidden = true;\n  appExitScreen.hidden = false;\n});\nappReopenButton?.addEventListener("click", () => { appExitScreen.hidden = true; mainApp.hidden = false; });\n\nconst gamesButton = document.getElementById("games-button");
 const gamesStreamUrl = "/api/canal-direto";
 function openGamesPlayer() {
   // Abre a transmissão diretamente no navegador, como na versão que funcionava.
