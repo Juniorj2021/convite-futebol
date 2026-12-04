@@ -33,10 +33,10 @@ export async function onRequest(context) {
       return json(await response.json(), response.status);
     }
 
-    if (context.request.method === "POST" && new URL(context.request.url).pathname.endsWith("/ajustar")) {
+    if (context.request.method === "POST") {
       let body;
       try { body = await context.request.json(); } catch { return json({ error: "Dados inválidos." }, 400); }
-      const response = await fetch(base + "/sorteio/ajustar", {
+      if (body?.action !== "adjustTeams") return json({ error: "Ação inválida." }, 400);\n      const response = await fetch(base + "/sorteio/ajustar", {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(body)
       });
