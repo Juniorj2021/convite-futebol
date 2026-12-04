@@ -618,6 +618,25 @@ let savedDraw = null;
 let teamAdjustMode = false;
 let stagedDraw = null;
 let draggedPlayer = "";
+teamsResult.addEventListener("pointerdown", event => {
+  if (!teamAdjustMode) return;
+  const item = event.target.closest("li[data-player]");
+  if (item) { draggedPlayer = item.dataset.player; item.setPointerCapture?.(event.pointerId); }
+});
+teamsResult.addEventListener("pointerup", event => {
+  if (!teamAdjustMode || !draggedPlayer || !stagedDraw) return;
+  const target = event.target.closest(".team-group:not(.team-reserves)");
+  if (!target) { draggedPlayer = ""; return; }
+  const teamName = target.querySelector("strong")?.textContent?.split(" (")[0];
+  const source = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(draggedPlayer)));
+  const destination = stagedDraw.teams.find(team => team.name === teamName);
+  if (source && destination && source !== destination) {
+    source.players = source.players.filter(name => normalizeName(name) !== normalizeName(draggedPlayer));
+    destination.players.push(draggedPlayer);
+    draggedPlayer = "";
+    renderDraw(stagedDraw);
+  } else draggedPlayer = "";
+});
 teamsResult.addEventListener("dragstart", event => {
   const item = event.target.closest("li[data-player]");
   if (!teamAdjustMode || !item) return;
