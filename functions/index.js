@@ -704,6 +704,7 @@ function renderTeamGroup(team, parent) {
 }
 function renderDraw(result) {
   teamsResult.replaceChildren();
+  teamsResult.classList.toggle("team-adjust-active", teamAdjustMode);
   const heading = document.createElement("h3");
   heading.textContent = "RESULTADO DO SORTEIO";
   teamsResult.appendChild(heading);
@@ -733,6 +734,26 @@ function renderDraw(result) {
     note.className = "empty";
     note.textContent = "Ainda não há jogadores confirmados para sortear.";
     teamsResult.appendChild(note);
+  }
+  if (savedDraw) {
+    const adjust = document.createElement("button");
+    adjust.type = "button"; adjust.className = "team-adjust-btn";
+    adjust.textContent = teamAdjustMode ? "CANCELAR AJUSTE" : "⚖️ AJUSTAR TIMES";
+    adjust.addEventListener("click", () => {
+      teamAdjustMode = !teamAdjustMode;
+      stagedDraw = teamAdjustMode ? JSON.parse(JSON.stringify(savedDraw)) : null;
+      renderDraw(teamAdjustMode ? stagedDraw : savedDraw);
+    });
+    teamsResult.appendChild(adjust);
+    if (teamAdjustMode) {
+      const note = document.createElement("p"); note.className = "team-adjust-note";
+      note.textContent = "Arraste o nome de um jogador e solte sobre o time de destino. Depois confirme.";
+      teamsResult.appendChild(note);
+      const confirm = document.createElement("button");
+      confirm.type = "button"; confirm.className = "team-adjust-btn"; confirm.textContent = "✓ CONFIRMAR MUDANÇAS";
+      confirm.addEventListener("click", saveTeamAdjustments);
+      teamsResult.appendChild(confirm);
+    }
   }
   teamsResult.hidden = false;
   updateDrawControls();
