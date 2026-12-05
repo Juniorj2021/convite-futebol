@@ -618,6 +618,7 @@ let teamAdjustMode = false;
 let stagedDraw = null;
 let draggedPlayer = "";
 let dragPointerId = null;
+let dragTargetTeam = null;
 function moveStagedPlayerTo(target) {
   if (!teamAdjustMode || !draggedPlayer || !stagedDraw || !target) return false;
   const teamGroup = target.closest(".team-group:not(.team-reserves)");
@@ -646,13 +647,16 @@ function moveStagedPlayerTo(target) {
 function clearTeamDrag() {
   draggedPlayer = "";
   dragPointerId = null;
+  dragTargetTeam = null;
   teamsResult.querySelectorAll(".player-being-dragged,.drop-target").forEach(el =>
     el.classList.remove("player-being-dragged", "drop-target")
   );
 }
 function finishTeamDragAt(x, y) {
   if (!teamAdjustMode || !draggedPlayer) return false;
-  const target = document.elementFromPoint(x, y);
+  // No iOS, o elemento sob o dedo no touchend pode continuar sendo o item de origem.
+  // Prioriza o último time identificado durante o movimento.
+  const target = dragTargetTeam || document.elementFromPoint(x, y);
   const moved = moveStagedPlayerTo(target);
   if (!moved) clearTeamDrag();
   return moved;
@@ -673,8 +677,9 @@ document.addEventListener("touchmove", event => {
   event.preventDefault();
   const touch = event.touches[0];
   const underFinger = document.elementFromPoint(touch.clientX, touch.clientY);
-  const target = underFinger?.closest(".team-group:not(.team-reserves)");
-  teamsResult.querySelectorAll(".drop-target").forEach(el =>
+  const target = underFinger?.closest(".team-group:not(.team-reserves)") || null;
+  dragTargetTeam = target;
+  teamsResult.querySelectorAll(".team-group:not(.team-reserves)").forEach(el =>
     el.classList.toggle("drop-target", el === target)
   );
 }, { passive: false });
@@ -698,8 +703,9 @@ teamsResult.addEventListener("pointerdown", event => {
 document.addEventListener("pointermove", event => {
   if (!teamAdjustMode || !draggedPlayer || event.pointerType !== "mouse") return;
   const underPointer = document.elementFromPoint(event.clientX, event.clientY);
-  const target = underPointer?.closest(".team-group:not(.team-reserves)");
-  teamsResult.querySelectorAll(".drop-target").forEach(el =>
+  const target = underPointer?.closest(".team-group:not(.team-reserves)") || null;
+  dragTargetTeam = target;
+  teamsResult.querySelectorAll(".team-group:not(.team-reserves)").forEach(el =>
     el.classList.toggle("drop-target", el === target)
   );
 });
