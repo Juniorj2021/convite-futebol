@@ -754,6 +754,57 @@ function renderDraw(result) {
     note.textContent = "Ainda não há jogadores confirmados para sortear.";
     teamsResult.appendChild(note);
   }
+  if (savedDraw && savedDraw.reserves?.length) {
+    const rotationSection = document.createElement("section");
+    rotationSection.className = "team-group";
+    const rotationTitle = document.createElement("strong");
+    rotationTitle.textContent = savedDraw.revezamento ? "REVEZAMENTO SORTEADO" : "REVEZAMENTO DOS RESERVAS";
+    rotationSection.appendChild(rotationTitle);
+    if (savedDraw.revezamento?.length) {
+      const rotationList = document.createElement("ol");
+      rotationList.className = "team-members";
+      savedDraw.revezamento.forEach((item, index) => {
+        const line = document.createElement("li");
+        line.textContent = (index + 1) + ". Reserva " + item.reserve + " entra no " + item.team + " no lugar de " + item.player;
+        rotationList.appendChild(line);
+      });
+      rotationSection.appendChild(rotationList);
+      const savedNote = document.createElement("p");
+      savedNote.className = "team-adjust-note";
+      savedNote.textContent = "Sorteio único desta partida. O resultado fica salvo para consulta.";
+      rotationSection.appendChild(savedNote);
+    } else {
+      const rotationNote = document.createElement("p");
+      rotationNote.className = "team-adjust-note";
+      rotationNote.textContent = "O sistema sorteia titulares para revezar com cada reserva, sem repetir jogador.";
+      rotationSection.appendChild(rotationNote);
+      const rotationButton = document.createElement("button");
+      rotationButton.type = "button";
+      rotationButton.className = "team-adjust-btn";
+      rotationButton.textContent = "🎲 SORTEAR REVEZAMENTO";
+      rotationButton.addEventListener("click", async () => {
+        rotationButton.disabled = true;
+        rotationButton.textContent = "SORTEANDO REVEZAMENTO...";
+        try {
+          const response = await fetch("/api/sorteio", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE, action: "drawRotation" })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Não foi possível sortear o revezamento.");
+          savedDraw = data.result;
+          renderDraw(savedDraw);
+        } catch (error) {
+          rotationNote.textContent = error.message;
+          rotationButton.disabled = false;
+          rotationButton.textContent = "🎲 SORTEAR REVEZAMENTO";
+        }
+      });
+      rotationSection.appendChild(rotationButton);
+    }
+    teamsResult.appendChild(rotationSection);
+  }
   if (savedDraw) {
     const adjust = document.createElement("button");
     adjust.type = "button"; adjust.className = "team-adjust-btn";
