@@ -9,6 +9,7 @@ const batchValidator = v.object({
   drawnAt: v.number(),
   playerCount: v.number(),
 });
+const rotationValidator = v.array(v.object({ reserve: v.string(), player: v.string(), team: v.string() }));
 const resultValidator = v.object({
   eventDate: v.string(),
   teams: v.array(teamValidator),
@@ -205,7 +206,7 @@ export const adjustTeamsForEvent = internalMutation({
       number: 1, teams, reserves, drawnAt: Date.now(),
       playerCount: teams.reduce((sum, team) => sum + team.players.length, 0) + reserves.length
     }];
-    const result = { ...saved, teams, reserves, batches };
+    const result = { ...saved, teams, reserves, batches, revezamento: undefined };
     await ctx.db.patch(row._id, { value: JSON.stringify(result) });
     return { updated: true, result };
   },
