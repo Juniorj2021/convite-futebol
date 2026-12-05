@@ -621,7 +621,7 @@ let draggedPlayer = "";
 teamsResult.addEventListener("pointerdown", event => {
   if (!teamAdjustMode) return;
   const item = event.target.closest("li[data-player]");
-  if (item) { draggedPlayer = item.dataset.player; item.setPointerCapture?.(event.pointerId); }
+  if (item) { draggedPlayer = item.dataset.player; }
 });
 teamsResult.addEventListener("pointerup", event => {
   if (!teamAdjustMode || !draggedPlayer || !stagedDraw) return;
