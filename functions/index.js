@@ -653,11 +653,17 @@ function clearTeamDrag() {
     el.classList.remove("player-being-dragged", "drop-target")
   );
 }
+function teamAtPoint(x, y) {
+  // No iPhone, elementFromPoint pode continuar retornando o jogador de origem
+  // durante todo o gesto. A geometria dos cartões identifica o destino real.
+  return [...teamsResult.querySelectorAll(".team-group:not(.team-reserves)")].find(section => {
+    const rect = section.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }) || null;
+}
 function finishTeamDragAt(x, y) {
   if (!teamAdjustMode || !draggedPlayer) return false;
-  // No iOS, o elemento sob o dedo no touchend pode continuar sendo o item de origem.
-  // Prioriza o último time identificado durante o movimento.
-  const target = dragTargetTeam || document.elementFromPoint(x, y);
+  const target = teamAtPoint(x, y) || dragTargetTeam;
   const moved = moveStagedPlayerTo(target);
   if (!moved) clearTeamDrag();
   return moved;
@@ -678,8 +684,7 @@ document.addEventListener("touchmove", event => {
   if (!teamAdjustMode || !draggedPlayer || !event.touches.length) return;
   event.preventDefault();
   const touch = event.touches[0];
-  const underFinger = document.elementFromPoint(touch.clientX, touch.clientY);
-  const target = underFinger?.closest(".team-group:not(.team-reserves)") || null;
+  const target = teamAtPoint(touch.clientX, touch.clientY);
   dragTargetTeam = target;
   teamsResult.querySelectorAll(".team-group:not(.team-reserves)").forEach(el =>
     el.classList.toggle("drop-target", el === target)
@@ -705,8 +710,7 @@ teamsResult.addEventListener("pointerdown", event => {
 });
 document.addEventListener("pointermove", event => {
   if (!teamAdjustMode || !draggedPlayer || event.pointerType !== "mouse") return;
-  const underPointer = document.elementFromPoint(event.clientX, event.clientY);
-  const target = underPointer?.closest(".team-group:not(.team-reserves)") || null;
+  const target = teamAtPoint(event.clientX, event.clientY);
   dragTargetTeam = target;
   teamsResult.querySelectorAll(".team-group:not(.team-reserves)").forEach(el =>
     el.classList.toggle("drop-target", el === target)
@@ -721,6 +725,9 @@ document.addEventListener("pointercancel", event => {
   if (dragPointerId !== null && event.pointerId === dragPointerId) clearTeamDrag();
 });
 teamsResult.addEventListener("dragstart", event => event.preventDefault());
+teamsResult.addEventListener("dragover", event => {
+  if (teamAdjustMode) event.preventDefault();
+});
 async function saveTeamAdjustments() {
   const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
   if (confirm) { confirm.disabled = true; confirm.textContent = "SALVANDO AJUSTES..."; }
