@@ -617,39 +617,33 @@ let savedDraw = null;
 
 let teamAdjustMode = false;
 let stagedDraw = null;
-let selectedPlayerForMove = "";
-function swapStagedPlayers(firstName, secondName) {
-  if (!teamAdjustMode || !stagedDraw || !firstName || !secondName) return false;
-  const firstTeam = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(firstName)));
-  const secondTeam = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(secondName)));
-  if (!firstTeam || !secondTeam || firstTeam === secondTeam) return false;
-  const firstIndex = firstTeam.players.findIndex(name => normalizeName(name) === normalizeName(firstName));
-  const secondIndex = secondTeam.players.findIndex(name => normalizeName(name) === normalizeName(secondName));
+let selectedPlayerForMove = null;
+function swapStagedPlayers(first, second) {
+  if (!teamAdjustMode || !stagedDraw || !first || !second) return false;
+  const batches = Array.isArray(stagedDraw.batches) ? stagedDraw.batches : [];
+  const firstBatch = batches[first.batchIndex];
+  const secondBatch = batches[second.batchIndex];
+  const firstTeam = firstBatch?.teams?.find(team => team.name === first.teamName);
+  const secondTeam = secondBatch?.teams?.find(team => team.name === second.teamName);
+  if (!firstTeam || !secondTeam || (first.batchIndex === second.batchIndex && firstTeam === secondTeam)) return false;
+  const firstIndex = firstTeam.players.findIndex(name => normalizeName(name) === normalizeName(first.name));
+  const secondIndex = secondTeam.players.findIndex(name => normalizeName(name) === normalizeName(second.name));
   if (firstIndex < 0 || secondIndex < 0) return false;
+
   const firstActual = firstTeam.players[firstIndex];
   const secondActual = secondTeam.players[secondIndex];
   firstTeam.players[firstIndex] = secondActual;
   secondTeam.players[secondIndex] = firstActual;
 
-  // Mantém os lotes exibidos sincronizados sem alterar a quantidade de jogadores.
-  for (const batch of (stagedDraw.batches || [])) {
-    const batchFirst = (batch.teams || []).find(team => team.name === firstTeam.name && team.players.some(name => normalizeName(name) === normalizeName(firstActual)));
-    const batchSecond = (batch.teams || []).find(team => team.name === secondTeam.name && team.players.some(name => normalizeName(name) === normalizeName(secondActual)));
-    if (batchFirst && batchSecond) {
-      const a = batchFirst.players.findIndex(name => normalizeName(name) === normalizeName(firstActual));
-      const b = batchSecond.players.findIndex(name => normalizeName(name) === normalizeName(secondActual));
-      if (a >= 0 && b >= 0) {
-        batchFirst.players[a] = secondActual;
-        batchSecond.players[b] = firstActual;
-      }
-    }
-  }
-  selectedPlayerForMove = "";
+  // A tela é organizada por etapas; reconstrói a lista geral a partir delas.
+  stagedDraw.teams = batches.flatMap(batch => batch.teams || []);
+  stagedDraw.reserves = batches.flatMap(batch => batch.reserves || []);
+  selectedPlayerForMove = null;
   renderDraw(stagedDraw);
   return true;
 }
 function clearSelectedPlayer() {
-  selectedPlayerForMove = "";
+  selectedPlayerForMove = null;
   teamsResult.querySelectorAll(".player-selected").forEach(el => el.classList.remove("player-selected"));
 }
 // Selecione um jogador de cada time; o segundo toque troca os dois de posição.
@@ -660,29 +654,30 @@ teamsResult.addEventListener("click", event => {
     clearSelectedPlayer();
     return;
   }
-  const clickedName = playerItem.dataset.player;
+  const clicked = {
+    name: playerItem.dataset.player,
+    batchIndex: Number(playerItem.closest(".team-group")?.dataset.batchIndex),
+    teamName: playerItem.closest(".team-group")?.dataset.team
+  };
+  if (!Number.isInteger(clicked.batchIndex) || !clicked.teamName) return;
   if (!selectedPlayerForMove) {
-    selectedPlayerForMove = clickedName;
+    selectedPlayerForMove = clicked;
     playerItem.classList.add("player-selected");
     return;
   }
-  if (normalizeName(clickedName) === normalizeName(selectedPlayerForMove)) {
+  if (normalizeName(clicked.name) === normalizeName(selectedPlayerForMove.name) &&
+      clicked.batchIndex === selectedPlayerForMove.batchIndex &&
+      clicked.teamName === selectedPlayerForMove.teamName) {
     clearSelectedPlayer();
     return;
   }
-  const firstTeam = stagedDraw?.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(selectedPlayerForMove)));
-  const secondTeam = stagedDraw?.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(clickedName)));
-  if (!firstTeam || !secondTeam) {
+  if (clicked.batchIndex === selectedPlayerForMove.batchIndex && clicked.teamName === selectedPlayerForMove.teamName) {
     clearSelectedPlayer();
-    return;
-  }
-  if (firstTeam === secondTeam) {
-    clearSelectedPlayer();
-    selectedPlayerForMove = clickedName;
+    selectedPlayerForMove = clicked;
     playerItem.classList.add("player-selected");
     return;
   }
-  if (!swapStagedPlayers(selectedPlayerForMove, clickedName)) clearSelectedPlayer();
+  if (!swapStagedPlayers(selectedPlayerForMove, clicked)) clearSelectedPlayer();
 });
 async function saveTeamAdjustments() {
   const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
@@ -724,10 +719,11 @@ function updateDrawControls() {
     teamsDrawNew.disabled = true;
   }
 }
-function renderTeamGroup(team, parent) {
+function renderTeamGroup(team, parent, batchIndex) {
   const section = document.createElement("section");
   section.className = "team-group";
   section.dataset.team = team.name;
+  section.dataset.batchIndex = String(batchIndex);
   const title = document.createElement("strong");
   title.textContent = team.name + (team.players.length < 5 ? " (" + team.players.length + " jogadores)" : "");
   const members = document.createElement("ol");
@@ -750,7 +746,7 @@ function renderDraw(result) {
     batchHeading.className = "draw-batch-heading";
     batchHeading.textContent = "SORTEIO " + batch.number + " • " + batch.playerCount + (batch.playerCount === 1 ? " JOGADOR" : " JOGADORES");
     teamsResult.appendChild(batchHeading);
-    (batch.teams || []).forEach(team => renderTeamGroup(team, teamsResult));
+    (batch.teams || []).forEach(team => renderTeamGroup(team, teamsResult, batches.indexOf(batch)));
     if (batch.reserves?.length) {
       const section = document.createElement("section");
       section.className = "team-group team-reserves";
