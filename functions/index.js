@@ -883,7 +883,8 @@ async function loadSavedDraw() {
     if (!response.ok) throw new Error(data.error || "Não foi possível verificar o sorteio.");
     savedDraw = data.result || null;
     updateDrawControls();
-    if (savedDraw) renderDraw(savedDraw);
+    // Durante o ajuste, não substitui a cópia editável pela versão antiga do servidor.
+    if (savedDraw && !teamAdjustMode) renderDraw(savedDraw);
   } catch (error) {
     teamsDraw.disabled = true;
     teamsDrawNew.disabled = true;
@@ -1011,7 +1012,7 @@ async function cancelParticipation(name, eventDate, key, cancelButton) {
 function showParticipants(data) {
   currentParticipants = data.participants || [];
   teamsDraw.disabled = !!savedDraw || pendingParticipants(null).length === 0;
-  if (savedDraw) renderDraw(savedDraw);
+  if (savedDraw) renderDraw(teamAdjustMode && stagedDraw ? stagedDraw : savedDraw);
   list.replaceChildren();
   cancelStatus.textContent = "";
   count.textContent = data.total + (data.total === 1 ? " pessoa confirmou presença" : " pessoas confirmaram presença");
