@@ -622,7 +622,7 @@ function moveStagedPlayerTo(target) {
   if (!teamAdjustMode || !draggedPlayer || !stagedDraw || !target) return false;
   const teamGroup = target.closest(".team-group:not(.team-reserves)");
   if (!teamGroup) return false;
-  const teamName = teamGroup.querySelector("strong")?.textContent?.split(" (")[0];
+  const teamName = teamGroup.dataset.team;
   const source = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(draggedPlayer)));
   const destination = stagedDraw.teams.find(team => team.name === teamName);
   if (!source || !destination || source === destination) return false;
@@ -643,42 +643,75 @@ function moveStagedPlayerTo(target) {
   renderDraw(stagedDraw);
   return true;
 }
+function clearTeamDrag() {
+  draggedPlayer = "";
+  dragPointerId = null;
+  teamsResult.querySelectorAll(".player-being-dragged,.drop-target").forEach(el =>
+    el.classList.remove("player-being-dragged", "drop-target")
+  );
+}
+function finishTeamDragAt(x, y) {
+  if (!teamAdjustMode || !draggedPlayer) return false;
+  const target = document.elementFromPoint(x, y);
+  const moved = moveStagedPlayerTo(target);
+  if (!moved) clearTeamDrag();
+  return moved;
+}
+// iPhone/iPad: usa eventos de toque diretamente, sem depender do pointer capture
+// do navegador, que pode manter o destino preso ao jogador de origem.
+teamsResult.addEventListener("touchstart", event => {
+  if (!teamAdjustMode || !event.touches.length) return;
+  const touch = event.touches[0];
+  const item = document.elementFromPoint(touch.clientX, touch.clientY)?.closest("li[data-player]");
+  if (!item) return;
+  event.preventDefault();
+  draggedPlayer = item.dataset.player;
+  item.classList.add("player-being-dragged");
+}, { passive: false });
+document.addEventListener("touchmove", event => {
+  if (!teamAdjustMode || !draggedPlayer || !event.touches.length) return;
+  event.preventDefault();
+  const touch = event.touches[0];
+  const underFinger = document.elementFromPoint(touch.clientX, touch.clientY);
+  const target = underFinger?.closest(".team-group:not(.team-reserves)");
+  teamsResult.querySelectorAll(".drop-target").forEach(el =>
+    el.classList.toggle("drop-target", el === target)
+  );
+}, { passive: false });
+document.addEventListener("touchend", event => {
+  if (!teamAdjustMode || !draggedPlayer || !event.changedTouches.length) return;
+  const touch = event.changedTouches[0];
+  finishTeamDragAt(touch.clientX, touch.clientY);
+}, { passive: false });
+document.addEventListener("touchcancel", () => {
+  if (draggedPlayer) clearTeamDrag();
+});
+// Mouse/trackpad: mantém o mesmo comportamento nos computadores.
 teamsResult.addEventListener("pointerdown", event => {
-  if (!teamAdjustMode || event.pointerType === "mouse" && event.button !== 0) return;
+  if (!teamAdjustMode || event.pointerType !== "mouse" || event.button !== 0) return;
   const item = event.target.closest("li[data-player]");
   if (!item) return;
   draggedPlayer = item.dataset.player;
   dragPointerId = event.pointerId;
   item.classList.add("player-being-dragged");
 });
+document.addEventListener("pointermove", event => {
+  if (!teamAdjustMode || !draggedPlayer || event.pointerType !== "mouse") return;
+  const underPointer = document.elementFromPoint(event.clientX, event.clientY);
+  const target = underPointer?.closest(".team-group:not(.team-reserves)");
+  teamsResult.querySelectorAll(".drop-target").forEach(el =>
+    el.classList.toggle("drop-target", el === target)
+  );
+});
 document.addEventListener("pointerup", event => {
-  if (!teamAdjustMode || !draggedPlayer || (dragPointerId !== null && event.pointerId !== dragPointerId)) return;
-  // No iPhone, o navegador pode manter o pointerup capturado no item de origem.
-  // elementFromPoint recupera o elemento que realmente está sob o dedo.
-  const underFinger = document.elementFromPoint(event.clientX, event.clientY);
-  const moved = moveStagedPlayerTo(underFinger);
-  if (!moved) {
-    draggedPlayer = "";
-    dragPointerId = null;
-    teamsResult.querySelectorAll(".player-being-dragged,.drop-target").forEach(el => el.classList.remove("player-being-dragged","drop-target"));
-  }
+  if (!teamAdjustMode || !draggedPlayer || event.pointerType !== "mouse" ||
+      (dragPointerId !== null && event.pointerId !== dragPointerId)) return;
+  finishTeamDragAt(event.clientX, event.clientY);
 });
 document.addEventListener("pointercancel", event => {
-  if (dragPointerId !== null && event.pointerId === dragPointerId) {
-    draggedPlayer = "";
-    dragPointerId = null;
-    teamsResult.querySelectorAll(".player-being-dragged,.drop-target").forEach(el => el.classList.remove("player-being-dragged","drop-target"));
-  }
+  if (dragPointerId !== null && event.pointerId === dragPointerId) clearTeamDrag();
 });
-teamsResult.addEventListener("pointermove", event => {
-  if (!teamAdjustMode || !draggedPlayer) return;
-  const underFinger = document.elementFromPoint(event.clientX, event.clientY);
-  const target = underFinger?.closest(".team-group:not(.team-reserves)");
-  teamsResult.querySelectorAll(".drop-target").forEach(el => el.classList.toggle("drop-target", el === target));
-});
-teamsResult.addEventListener("dragstart", event => {
-  event.preventDefault();
-});
+teamsResult.addEventListener("dragstart", event => event.preventDefault());
 async function saveTeamAdjustments() {
   const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
   if (confirm) { confirm.disabled = true; confirm.textContent = "SALVANDO AJUSTES..."; }
@@ -722,6 +755,7 @@ function updateDrawControls() {
 function renderTeamGroup(team, parent) {
   const section = document.createElement("section");
   section.className = "team-group";
+  section.dataset.team = team.name;
   const title = document.createElement("strong");
   title.textContent = team.name + (team.players.length < 5 ? " (" + team.players.length + " jogadores)" : "");
   const members = document.createElement("ol");
