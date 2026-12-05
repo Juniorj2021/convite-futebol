@@ -15,6 +15,7 @@ const resultValidator = v.object({
   reserves: v.array(v.string()),
   batches: v.array(batchValidator),
   drawnAt: v.number(),
+  revezamento: v.optional(rotationValidator),
 });
 
 function keyFor(eventDate) { return "sorteio:" + eventDate; }
@@ -39,7 +40,7 @@ function parseResult(value) {
       drawnAt: data.drawnAt,
       playerCount: data.teams.reduce((sum, team) => sum + team.players.length, 0) + data.reserves.length,
     }] : []);
-    return { ...data, batches };
+    return { ...data, batches, revezamento: Array.isArray(data.revezamento) ? data.revezamento : undefined };
   } catch {}
   return null;
 }
@@ -207,6 +208,38 @@ export const adjustTeamsForEvent = internalMutation({
     const result = { ...saved, teams, reserves, batches };
     await ctx.db.patch(row._id, { value: JSON.stringify(result) });
     return { updated: true, result };
+  },
+});
+
+export const drawRotationForEvent = internalMutation({
+  args: { eventDate: v.string() },
+  returns: v.object({ created: v.boolean(), result: resultValidator }),
+  handler: async (ctx, args) => {
+    const key = keyFor(args.eventDate);
+    const row = await ctx.db.query("configuracoes").withIndex("by_key", q => q.eq("key", key)).first();
+    if (!row) throw new Error("Realize o sorteio dos times primeiro.");
+    const saved = parseResult(row.value);
+    if (!saved) throw new Error("Não foi possível validar o sorteio salvo.");
+    if (saved.revezamento) return { created: false, result: saved };
+    const reserves = [...saved.reserves];
+    if (!reserves.length) throw new Error("Não há reservas para sortear o revezamento.");
+    const available = saved.teams.flatMap(team => team.players.map(player => ({ player, team: team.name })));
+    if (!available.length) throw new Error("Não há titulares disponíveis para revezar.");
+    const rotation = [];
+    // Distribui os escolhidos entre os times sempre que possível e não repete jogador.
+    for (const reserve of reserves) {
+      if (!available.length) break;
+      const teamCounts = new Map();
+      rotation.forEach(item => teamCounts.set(item.team, (teamCounts.get(item.team) || 0) + 1));
+      const leastUsed = Math.min(...available.map(item => teamCounts.get(item.team) || 0));
+      const candidates = available.filter(item => (teamCounts.get(item.team) || 0) === leastUsed);
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      rotation.push({ reserve, player: chosen.player, team: chosen.team });
+      available.splice(available.findIndex(item => item.player === chosen.player), 1);
+    }
+    const result = { ...saved, revezamento: rotation };
+    await ctx.db.patch(row._id, { value: JSON.stringify(result) });
+    return { created: true, result };
   },
 });
 
