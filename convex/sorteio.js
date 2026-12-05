@@ -133,14 +133,15 @@ export const drawForEvent = internalMutation({
 
     const firstTeamIndex = completedTeams.length;
     const newTeams = [];
-    while (nextNames.length > 0) {
+    // Só forma times completos: cada time precisa ter exatamente 5 jogadores.
+    while (nextNames.length >= 5) {
       newTeams.push({
         name: teamName(firstTeamIndex + newTeams.length),
         players: nextNames.splice(0, 5),
       });
     }
 
-    // O restante permanece como reserva; não cria time incompleto.
+    // Qualquer sobra (1 a 4 jogadores) fica como reserva.
     const newReserves = nextNames;
     const drawnAt = Date.now();
 
