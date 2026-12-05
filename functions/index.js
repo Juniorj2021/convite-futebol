@@ -724,10 +724,6 @@ document.addEventListener("pointerup", event => {
 document.addEventListener("pointercancel", event => {
   if (dragPointerId !== null && event.pointerId === dragPointerId) clearTeamDrag();
 });
-teamsResult.addEventListener("dragstart", event => event.preventDefault());
-teamsResult.addEventListener("dragover", event => {
-  if (teamAdjustMode) event.preventDefault();
-});
 async function saveTeamAdjustments() {
   const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
   if (confirm) { confirm.disabled = true; confirm.textContent = "SALVANDO AJUSTES..."; }
@@ -776,7 +772,7 @@ function renderTeamGroup(team, parent) {
   title.textContent = team.name + (team.players.length < 5 ? " (" + team.players.length + " jogadores)" : "");
   const members = document.createElement("ol");
   members.className = "team-members";
-  team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; item.dataset.player = name; item.draggable = teamAdjustMode; members.appendChild(item); });
+  team.players.forEach(name => { const item = document.createElement("li"); item.textContent = name; item.dataset.player = name; item.draggable = false; members.appendChild(item); });
   section.append(title, members);
   parent.appendChild(section);
 }
