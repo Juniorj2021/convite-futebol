@@ -79,7 +79,8 @@ button:disabled{opacity:.65;cursor:wait}
 .teams-draw:disabled,.teams-draw-new:disabled{cursor:not-allowed}.status{min-height:22px;color:#d7e6f6;font-size:14px;margin:10px 0 0}
 .participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.draw-screen{position:fixed;inset:0;z-index:22;background:#041225f5;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.draw-screen[hidden]{display:none}.draw-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:linear-gradient(160deg,#15385f,#102b4d 55%);border:1px solid #ffffff35;border-radius:18px;box-shadow:0 20px 60px #0009}.draw-panel{padding:8px}.draw-panel .participants-header{margin:0!important;padding:0;gap:6px}.draw-panel .participants-header h2{font-size:16px;line-height:1.1;margin:0}.draw-panel .participants-close{padding:5px 8px}.draw-panel .teams-result{margin:-4px 0 0!important;padding:3px 5px}.draw-panel .teams-result h3{margin:0 0 2px;font-size:13px;line-height:1.1}.draw-panel .team-group{padding:4px 0}.draw-panel .team-group strong{margin-bottom:2px;font-size:13px}.draw-panel .team-members{gap:1px;padding-left:19px;font-size:13px}.draw-panel .teams-draw-new,.draw-panel .draw-back,.draw-panel .team-adjust-btn{margin-top:5px;padding:9px 10px}
 .teams-undo-icon{display:block;width:30px;height:30px;min-width:30px;margin:7px 0 0 auto;padding:0;border:0;border-radius:50%;background:#ffffff12;color:#d7e6f6;font-size:23px;font-weight:400;line-height:1;opacity:.72}.teams-undo-icon:hover,.teams-undo-icon:active{background:#ffffff20;color:#fff;opacity:1}.teams-undo-icon:disabled{cursor:wait;opacity:.5}
-.team-members li{touch-action:pan-y}.team-adjust-active .team-members li{padding:5px 7px;margin:2px 0;border:1px dashed #b8f34a55;border-radius:7px;background:#ffffff0b;cursor:grab;touch-action:none}.team-adjust-active .team-members li.player-being-dragged{opacity:.45}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-active .team-group{border:1px dashed #b8f34a55;border-radius:9px;padding:6px}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-note{font-size:12px;color:#d7e6f6;margin:4px 0;text-align:center}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px 20px 12px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel .teams-draw{margin-top:28px}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
+.team-members li{touch-action:pan-y}.team-adjust-active .team-members li{padding:5px 7px;margin:2px 0;border:1px dashed #b8f34a55;border-radius:7px;background:#ffffff0b;cursor:grab;touch-action:none}.team-adjust-active .team-members li.player-being-dragged{opacity:.45}
+.team-adjust-active .team-members li{cursor:pointer;-webkit-tap-highlight-color:transparent}.team-adjust-active .team-members li.player-selected{background:#b8f34a!important;color:#102b13!important;border:1px solid #b8f34a!important;border-radius:7px;font-weight:900;box-shadow:0 0 0 2px #b8f34a55}.team-adjust-active .team-group{cursor:pointer}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-active .team-group{border:1px dashed #b8f34a55;border-radius:9px;padding:6px}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-note{font-size:12px;color:#d7e6f6;margin:4px 0;text-align:center}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px 20px 12px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel .teams-draw{margin-top:28px}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
 .date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.schedule-editor-header .schedule-title{margin:0}.schedule-close{width:30px;height:30px;min-width:30px;margin:0;padding:0;display:grid;place-items:center;background:transparent!important;color:#d7e6f6;border:0!important;border-radius:0;box-shadow:none!important;font-size:22px;line-height:1}.schedule-close:hover,.schedule-close:active{background:transparent!important;color:#b8f34a}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
 #enable-push{background:#d7e8ff;color:#102b4d;border:1px solid #9bb9d8;font-size:13px;padding:11px 14px;margin-top:16px}
 #push-help{color:#b7c6d8;font-size:11px;line-height:1.35;text-align:center;margin:7px 0 0}
@@ -616,22 +617,19 @@ let savedDraw = null;
 
 let teamAdjustMode = false;
 let stagedDraw = null;
-let draggedPlayer = "";
-let dragPointerId = null;
-let dragTargetTeam = null;
+let selectedPlayerForMove = "";
 function moveStagedPlayerTo(target) {
-  if (!teamAdjustMode || !draggedPlayer || !stagedDraw || !target) return false;
+  if (!teamAdjustMode || !selectedPlayerForMove || !stagedDraw || !target) return false;
   const teamGroup = target.closest(".team-group:not(.team-reserves)");
   if (!teamGroup) return false;
   const teamName = teamGroup.dataset.team;
-  const source = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(draggedPlayer)));
+  const source = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(selectedPlayerForMove)));
   const destination = stagedDraw.teams.find(team => team.name === teamName);
   if (!source || !destination || source === destination) return false;
-  const player = source.players.find(name => normalizeName(name) === normalizeName(draggedPlayer));
-  source.players = source.players.filter(name => normalizeName(name) !== normalizeName(draggedPlayer));
+  const player = source.players.find(name => normalizeName(name) === normalizeName(selectedPlayerForMove));
+  source.players = source.players.filter(name => normalizeName(name) !== normalizeName(selectedPlayerForMove));
   destination.players.push(player);
-  // A tela usa "batches" para exibir os times; mantenha essa estrutura sincronizada
-  // durante a edição para que a mudança apareça imediatamente antes da confirmação.
+  // Mantém o resultado exibido sincronizado com a estrutura principal do sorteio.
   stagedDraw.batches = [{
     number: 1,
     teams: stagedDraw.teams,
@@ -639,90 +637,44 @@ function moveStagedPlayerTo(target) {
     drawnAt: Date.now(),
     playerCount: stagedDraw.teams.reduce((sum, team) => sum + team.players.length, 0) + stagedDraw.reserves.length
   }];
-  draggedPlayer = "";
-  dragPointerId = null;
-  dragTargetTeam = null;
+  selectedPlayerForMove = "";
   renderDraw(stagedDraw);
   return true;
 }
-function clearTeamDrag() {
-  draggedPlayer = "";
-  dragPointerId = null;
-  dragTargetTeam = null;
-  teamsResult.querySelectorAll(".player-being-dragged,.drop-target").forEach(el =>
-    el.classList.remove("player-being-dragged", "drop-target")
-  );
+function clearSelectedPlayer() {
+  selectedPlayerForMove = "";
+  teamsResult.querySelectorAll(".player-selected").forEach(el => el.classList.remove("player-selected"));
 }
-function teamAtPoint(x, y) {
-  // No iPhone, elementFromPoint pode continuar retornando o jogador de origem
-  // durante todo o gesto. A geometria dos cartões identifica o destino real.
-  return [...teamsResult.querySelectorAll(".team-group:not(.team-reserves)")].find(section => {
-    const rect = section.getBoundingClientRect();
-    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-  }) || null;
-}
-function finishTeamDragAt(x, y) {
-  if (!teamAdjustMode || !draggedPlayer) return false;
-  const target = teamAtPoint(x, y) || dragTargetTeam;
-  const moved = moveStagedPlayerTo(target);
-  if (!moved) clearTeamDrag();
-  return moved;
-}
-// iPhone/iPad: usa eventos de toque diretamente, sem depender do pointer capture
-// do navegador, que pode manter o destino preso ao jogador de origem.
-teamsResult.addEventListener("touchstart", event => {
-  if (!teamAdjustMode || !event.touches.length) return;
-  const touch = event.touches[0];
-  const item = document.elementFromPoint(touch.clientX, touch.clientY)?.closest("li[data-player]");
-  if (!item) return;
-  event.preventDefault();
-  draggedPlayer = item.dataset.player;
-  dragTargetTeam = null;
-  item.classList.add("player-being-dragged");
-}, { passive: false });
-document.addEventListener("touchmove", event => {
-  if (!teamAdjustMode || !draggedPlayer || !event.touches.length) return;
-  event.preventDefault();
-  const touch = event.touches[0];
-  const target = teamAtPoint(touch.clientX, touch.clientY);
-  dragTargetTeam = target;
-  teamsResult.querySelectorAll(".team-group:not(.team-reserves)").forEach(el =>
-    el.classList.toggle("drop-target", el === target)
-  );
-}, { passive: false });
-document.addEventListener("touchend", event => {
-  if (!teamAdjustMode || !draggedPlayer || !event.changedTouches.length) return;
-  const touch = event.changedTouches[0];
-  finishTeamDragAt(touch.clientX, touch.clientY);
-}, { passive: false });
-document.addEventListener("touchcancel", () => {
-  if (draggedPlayer) clearTeamDrag();
-});
-// Mouse/trackpad: mantém o mesmo comportamento nos computadores.
-teamsResult.addEventListener("pointerdown", event => {
-  if (!teamAdjustMode || event.pointerType !== "mouse" || event.button !== 0) return;
-  const item = event.target.closest("li[data-player]");
-  if (!item) return;
-  draggedPlayer = item.dataset.player;
-  dragTargetTeam = null;
-  dragPointerId = event.pointerId;
-  item.classList.add("player-being-dragged");
-});
-document.addEventListener("pointermove", event => {
-  if (!teamAdjustMode || !draggedPlayer || event.pointerType !== "mouse") return;
-  const target = teamAtPoint(event.clientX, event.clientY);
-  dragTargetTeam = target;
-  teamsResult.querySelectorAll(".team-group:not(.team-reserves)").forEach(el =>
-    el.classList.toggle("drop-target", el === target)
-  );
-});
-document.addEventListener("pointerup", event => {
-  if (!teamAdjustMode || !draggedPlayer || event.pointerType !== "mouse" ||
-      (dragPointerId !== null && event.pointerId !== dragPointerId)) return;
-  finishTeamDragAt(event.clientX, event.clientY);
-});
-document.addEventListener("pointercancel", event => {
-  if (dragPointerId !== null && event.pointerId === dragPointerId) clearTeamDrag();
+// Interação por toques/cliques: seleciona o jogador e depois o cartão do time destino.
+// Não depende de drag-and-drop, pointer capture ou eventos de movimento do iOS.
+teamsResult.addEventListener("click", event => {
+  if (!teamAdjustMode) return;
+  const playerItem = event.target.closest("li[data-player]");
+  const teamGroup = event.target.closest(".team-group:not(.team-reserves)");
+  if (!selectedPlayerForMove) {
+    if (!playerItem) return;
+    selectedPlayerForMove = playerItem.dataset.player;
+    playerItem.classList.add("player-selected");
+    return;
+  }
+  if (!teamGroup) {
+    clearSelectedPlayer();
+    return;
+  }
+  const source = stagedDraw?.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(selectedPlayerForMove)));
+  if (source?.name === teamGroup.dataset.team) {
+    if (playerItem && normalizeName(playerItem.dataset.player) === normalizeName(selectedPlayerForMove)) {
+      clearSelectedPlayer();
+    } else if (playerItem) {
+      clearSelectedPlayer();
+      selectedPlayerForMove = playerItem.dataset.player;
+      playerItem.classList.add("player-selected");
+    } else {
+      clearSelectedPlayer();
+    }
+    return;
+  }
+  if (!moveStagedPlayerTo(teamGroup)) clearSelectedPlayer();
 });
 async function saveTeamAdjustments() {
   const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
@@ -909,7 +861,7 @@ function renderDraw(result) {
     teamsResult.appendChild(adjust);
     if (teamAdjustMode) {
       const note = document.createElement("p"); note.className = "team-adjust-note";
-      note.textContent = "Arraste o nome de um jogador e solte sobre o time de destino. Depois confirme.";
+      note.textContent = "Toque em um jogador e depois no cartão do time de destino. A mudança só vale após confirmar.";
       teamsResult.appendChild(note);
       const confirm = document.createElement("button");
       confirm.type = "button"; confirm.className = "team-adjust-btn"; confirm.textContent = "✓ CONFIRMAR MUDANÇAS";
