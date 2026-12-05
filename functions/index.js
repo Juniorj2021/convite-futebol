@@ -641,6 +641,7 @@ function moveStagedPlayerTo(target) {
   }];
   draggedPlayer = "";
   dragPointerId = null;
+  dragTargetTeam = null;
   renderDraw(stagedDraw);
   return true;
 }
@@ -670,6 +671,7 @@ teamsResult.addEventListener("touchstart", event => {
   if (!item) return;
   event.preventDefault();
   draggedPlayer = item.dataset.player;
+  dragTargetTeam = null;
   item.classList.add("player-being-dragged");
 }, { passive: false });
 document.addEventListener("touchmove", event => {
@@ -697,6 +699,7 @@ teamsResult.addEventListener("pointerdown", event => {
   const item = event.target.closest("li[data-player]");
   if (!item) return;
   draggedPlayer = item.dataset.player;
+  dragTargetTeam = null;
   dragPointerId = event.pointerId;
   item.classList.add("player-being-dragged");
 });
