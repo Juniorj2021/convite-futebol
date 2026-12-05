@@ -618,25 +618,32 @@ let savedDraw = null;
 let teamAdjustMode = false;
 let stagedDraw = null;
 let selectedPlayerForMove = "";
-function moveStagedPlayerTo(target) {
-  if (!teamAdjustMode || !selectedPlayerForMove || !stagedDraw || !target) return false;
-  const teamGroup = target.closest(".team-group:not(.team-reserves)");
-  if (!teamGroup) return false;
-  const teamName = teamGroup.dataset.team;
-  const source = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(selectedPlayerForMove)));
-  const destination = stagedDraw.teams.find(team => team.name === teamName);
-  if (!source || !destination || source === destination) return false;
-  const player = source.players.find(name => normalizeName(name) === normalizeName(selectedPlayerForMove));
-  source.players = source.players.filter(name => normalizeName(name) !== normalizeName(selectedPlayerForMove));
-  destination.players.push(player);
-  // Mantém o resultado exibido sincronizado com a estrutura principal do sorteio.
-  stagedDraw.batches = [{
-    number: 1,
-    teams: stagedDraw.teams,
-    reserves: stagedDraw.reserves,
-    drawnAt: Date.now(),
-    playerCount: stagedDraw.teams.reduce((sum, team) => sum + team.players.length, 0) + stagedDraw.reserves.length
-  }];
+function swapStagedPlayers(firstName, secondName) {
+  if (!teamAdjustMode || !stagedDraw || !firstName || !secondName) return false;
+  const firstTeam = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(firstName)));
+  const secondTeam = stagedDraw.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(secondName)));
+  if (!firstTeam || !secondTeam || firstTeam === secondTeam) return false;
+  const firstIndex = firstTeam.players.findIndex(name => normalizeName(name) === normalizeName(firstName));
+  const secondIndex = secondTeam.players.findIndex(name => normalizeName(name) === normalizeName(secondName));
+  if (firstIndex < 0 || secondIndex < 0) return false;
+  const firstActual = firstTeam.players[firstIndex];
+  const secondActual = secondTeam.players[secondIndex];
+  firstTeam.players[firstIndex] = secondActual;
+  secondTeam.players[secondIndex] = firstActual;
+
+  // Mantém os lotes exibidos sincronizados sem alterar a quantidade de jogadores.
+  for (const batch of (stagedDraw.batches || [])) {
+    const batchFirst = (batch.teams || []).find(team => team.name === firstTeam.name && team.players.some(name => normalizeName(name) === normalizeName(firstActual)));
+    const batchSecond = (batch.teams || []).find(team => team.name === secondTeam.name && team.players.some(name => normalizeName(name) === normalizeName(secondActual)));
+    if (batchFirst && batchSecond) {
+      const a = batchFirst.players.findIndex(name => normalizeName(name) === normalizeName(firstActual));
+      const b = batchSecond.players.findIndex(name => normalizeName(name) === normalizeName(secondActual));
+      if (a >= 0 && b >= 0) {
+        batchFirst.players[a] = secondActual;
+        batchSecond.players[b] = firstActual;
+      }
+    }
+  }
   selectedPlayerForMove = "";
   renderDraw(stagedDraw);
   return true;
@@ -645,36 +652,37 @@ function clearSelectedPlayer() {
   selectedPlayerForMove = "";
   teamsResult.querySelectorAll(".player-selected").forEach(el => el.classList.remove("player-selected"));
 }
-// Interação por toques/cliques: seleciona o jogador e depois o cartão do time destino.
-// Não depende de drag-and-drop, pointer capture ou eventos de movimento do iOS.
+// Selecione um jogador de cada time; o segundo toque troca os dois de posição.
 teamsResult.addEventListener("click", event => {
   if (!teamAdjustMode) return;
   const playerItem = event.target.closest("li[data-player]");
-  const teamGroup = event.target.closest(".team-group:not(.team-reserves)");
-  if (!selectedPlayerForMove) {
-    if (!playerItem) return;
-    selectedPlayerForMove = playerItem.dataset.player;
-    playerItem.classList.add("player-selected");
-    return;
-  }
-  if (!teamGroup) {
+  if (!playerItem) {
     clearSelectedPlayer();
     return;
   }
-  const source = stagedDraw?.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(selectedPlayerForMove)));
-  if (source?.name === teamGroup.dataset.team) {
-    if (playerItem && normalizeName(playerItem.dataset.player) === normalizeName(selectedPlayerForMove)) {
-      clearSelectedPlayer();
-    } else if (playerItem) {
-      clearSelectedPlayer();
-      selectedPlayerForMove = playerItem.dataset.player;
-      playerItem.classList.add("player-selected");
-    } else {
-      clearSelectedPlayer();
-    }
+  const clickedName = playerItem.dataset.player;
+  if (!selectedPlayerForMove) {
+    selectedPlayerForMove = clickedName;
+    playerItem.classList.add("player-selected");
     return;
   }
-  if (!moveStagedPlayerTo(teamGroup)) clearSelectedPlayer();
+  if (normalizeName(clickedName) === normalizeName(selectedPlayerForMove)) {
+    clearSelectedPlayer();
+    return;
+  }
+  const firstTeam = stagedDraw?.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(selectedPlayerForMove)));
+  const secondTeam = stagedDraw?.teams.find(team => team.players.some(name => normalizeName(name) === normalizeName(clickedName)));
+  if (!firstTeam || !secondTeam) {
+    clearSelectedPlayer();
+    return;
+  }
+  if (firstTeam === secondTeam) {
+    clearSelectedPlayer();
+    selectedPlayerForMove = clickedName;
+    playerItem.classList.add("player-selected");
+    return;
+  }
+  if (!swapStagedPlayers(selectedPlayerForMove, clickedName)) clearSelectedPlayer();
 });
 async function saveTeamAdjustments() {
   const confirm = [...teamsResult.querySelectorAll("button")].find(button => button.textContent.includes("CONFIRMAR"));
@@ -861,7 +869,7 @@ function renderDraw(result) {
     teamsResult.appendChild(adjust);
     if (teamAdjustMode) {
       const note = document.createElement("p"); note.className = "team-adjust-note";
-      note.textContent = "Toque em um jogador e depois no cartão do time de destino. A mudança só vale após confirmar.";
+      note.textContent = "Toque em um jogador e depois em outro jogador de um time diferente. Os dois serão trocados; confirme para salvar."
       teamsResult.appendChild(note);
       const confirm = document.createElement("button");
       confirm.type = "button"; confirm.className = "team-adjust-btn"; confirm.textContent = "✓ CONFIRMAR MUDANÇAS";
