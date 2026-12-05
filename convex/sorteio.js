@@ -226,18 +226,56 @@ export const drawRotationForEvent = internalMutation({
     if (!reserves.length) throw new Error("Não há reservas para sortear o revezamento.");
     const available = saved.teams.flatMap(team => team.players.map(player => ({ player, team: team.name })));
     if (!available.length) throw new Error("Não há titulares disponíveis para revezar.");
+
+    // Histórico global: prioriza titulares que nunca foram escolhidos ou que
+    // participaram menos vezes. Em caso de empate, prioriza quem está há mais
+    // jogos sem sair. O sorteio continua aleatório entre candidatos equivalentes.
+    const historyKey = "historico_revezamento";
+    const historyRow = await ctx.db.query("configuracoes").withIndex("by_key", q => q.eq("key", historyKey)).first();
+    let history = [];
+    try {
+      const parsed = JSON.parse(historyRow?.value || "[]");
+      if (Array.isArray(parsed)) history = parsed.filter(item =>
+        item && typeof item.eventDate === "string" && Array.isArray(item.players)
+      );
+    } catch {}
+    // Substitui eventual registro da mesma partida (ex.: sorteio desfeito e refeito).
+    history = history.filter(item => item.eventDate !== args.eventDate);
+
+    const usage = new Map();
+    const lastSelected = new Map();
+    history.forEach((entry, index) => {
+      entry.players.forEach(name => {
+        if (typeof name !== "string") return;
+        const normalized = normalizeName(name);
+        usage.set(normalized, (usage.get(normalized) || 0) + 1);
+        lastSelected.set(normalized, index);
+      });
+    });
+
     const rotation = [];
-    // Distribui os escolhidos entre os times sempre que possível e não repete jogador.
     for (const reserve of reserves) {
       if (!available.length) break;
       const teamCounts = new Map();
       rotation.forEach(item => teamCounts.set(item.team, (teamCounts.get(item.team) || 0) + 1));
-      const leastUsed = Math.min(...available.map(item => teamCounts.get(item.team) || 0));
-      const candidates = available.filter(item => (teamCounts.get(item.team) || 0) === leastUsed);
+      const leastUsedInMatch = Math.min(...available.map(item => teamCounts.get(item.team) || 0));
+      const teamCandidates = available.filter(item => (teamCounts.get(item.team) || 0) === leastUsedInMatch);
+      const leastHistoricalUse = Math.min(...teamCandidates.map(item => usage.get(normalizeName(item.player)) || 0));
+      const fairCandidates = teamCandidates.filter(item => (usage.get(normalizeName(item.player)) || 0) === leastHistoricalUse);
+      const oldestLastSelection = Math.min(...fairCandidates.map(item => lastSelected.get(normalizeName(item.player)) ?? -1));
+      const candidates = fairCandidates.filter(item => (lastSelected.get(normalizeName(item.player)) ?? -1) === oldestLastSelection);
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
       rotation.push({ reserve, player: chosen.player, team: chosen.team });
-      available.splice(available.findIndex(item => item.player === chosen.player), 1);
+      available.splice(available.findIndex(item => normalizeName(item.player) === normalizeName(chosen.player)), 1);
     }
+
+    history.push({ eventDate: args.eventDate, players: rotation.map(item => item.player) });
+    // Mantém os últimos 100 jogos para limitar o tamanho do registro.
+    history = history.slice(-100);
+    const historyValue = JSON.stringify(history);
+    if (historyRow) await ctx.db.patch(historyRow._id, { value: historyValue });
+    else await ctx.db.insert("configuracoes", { key: historyKey, value: historyValue });
+
     const result = { ...saved, revezamento: rotation };
     await ctx.db.patch(row._id, { value: JSON.stringify(result) });
     return { created: true, result };
