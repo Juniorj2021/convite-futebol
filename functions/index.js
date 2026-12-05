@@ -78,6 +78,7 @@ button:disabled{opacity:.65;cursor:wait}
 /* Botões de sorteio aguardando jogadores: não usar cursor de carregamento */
 .teams-draw:disabled,.teams-draw-new:disabled{cursor:not-allowed}.status{min-height:22px;color:#d7e6f6;font-size:14px;margin:10px 0 0}
 .participants{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:14px 16px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.count{color:#b8f34a;font-weight:800;margin:0}.participants-toggle{width:auto;flex:none;margin:0;background:#ffffff16;color:#fff;border:1px solid #7890aa;padding:11px 14px;font-size:13px}.participants-screen{position:fixed;inset:0;z-index:20;background:#041225f2;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.participants-screen[hidden]{display:none}.draw-screen{position:fixed;inset:0;z-index:22;background:#041225f5;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}.draw-screen[hidden]{display:none}.draw-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px;background:linear-gradient(160deg,#15385f,#102b4d 55%);border:1px solid #ffffff35;border-radius:18px;box-shadow:0 20px 60px #0009}.draw-panel{padding:8px}.draw-panel .participants-header{margin:0!important;padding:0;gap:6px}.draw-panel .participants-header h2{font-size:16px;line-height:1.1;margin:0}.draw-panel .participants-close{padding:5px 8px}.draw-panel .teams-result{margin:-4px 0 0!important;padding:3px 5px}.draw-panel .teams-result h3{margin:0 0 2px;font-size:13px;line-height:1.1}.draw-panel .team-group{padding:4px 0}.draw-panel .team-group strong{margin-bottom:2px;font-size:13px}.draw-panel .team-members{gap:1px;padding-left:19px;font-size:13px}.draw-panel .teams-draw-new,.draw-panel .draw-back,.draw-panel .team-adjust-btn{margin-top:5px;padding:9px 10px}
+.teams-undo-icon{display:block;width:30px;height:30px;min-width:30px;margin:7px 0 0 auto;padding:0;border:0;border-radius:50%;background:#ffffff12;color:#d7e6f6;font-size:23px;font-weight:400;line-height:1;opacity:.72}.teams-undo-icon:hover,.teams-undo-icon:active{background:#ffffff20;color:#fff;opacity:1}.teams-undo-icon:disabled{cursor:wait;opacity:.5}
 .team-members li{touch-action:pan-y}.team-adjust-active .team-members li{padding:5px 7px;margin:2px 0;border:1px dashed #b8f34a55;border-radius:7px;background:#ffffff0b;cursor:grab;touch-action:none}.team-adjust-active .team-group{border:1px dashed #b8f34a55;border-radius:9px;padding:6px}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-note{font-size:12px;color:#d7e6f6;margin:4px 0;text-align:center}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px 20px 12px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel .teams-draw{margin-top:28px}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
 .date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.schedule-editor-header .schedule-title{margin:0}.schedule-close{width:30px;height:30px;min-width:30px;margin:0;padding:0;display:grid;place-items:center;background:transparent!important;color:#d7e6f6;border:0!important;border-radius:0;box-shadow:none!important;font-size:22px;line-height:1}.schedule-close:hover,.schedule-close:active{background:transparent!important;color:#b8f34a}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
 #enable-push{background:#d7e8ff;color:#102b4d;border:1px solid #9bb9d8;font-size:13px;padding:11px 14px;margin-top:16px}
@@ -800,6 +801,43 @@ function renderDraw(result) {
       rotationSection.appendChild(rotationButton);
     }
     teamsResult.appendChild(rotationSection);
+  }
+  if (savedDraw) {
+    const undo = document.createElement("button");
+    undo.type = "button";
+    undo.className = "teams-undo-icon";
+    undo.textContent = "↶";
+    undo.title = "Desfazer sorteio";
+    undo.setAttribute("aria-label", "Desfazer sorteio");
+    undo.addEventListener("click", async () => {
+      if (!window.confirm("Desfazer o sorteio desta partida? Os times atuais serão apagados e você poderá sortear novamente.")) return;
+      undo.disabled = true;
+      undo.textContent = "…";
+      try {
+        const response = await fetch("/api/sorteio", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ eventDate: window.NEXT_EVENT_DATE })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.undone) throw new Error(data.error || "Não foi possível desfazer o sorteio.");
+        savedDraw = null;
+        stagedDraw = null;
+        teamAdjustMode = false;
+        teamsResult.replaceChildren();
+        teamsResult.hidden = true;
+        drawScreen.hidden = true;
+        participantsScreen.hidden = false;
+        participantsToggle.setAttribute("aria-expanded", "true");
+        updateDrawControls();
+        cancelStatus.textContent = "Sorteio desfeito. Você já pode sortear novamente.";
+      } catch (error) {
+        cancelStatus.textContent = error.message;
+        undo.disabled = false;
+        undo.textContent = "↶";
+      }
+    });
+    teamsResult.appendChild(undo);
   }
   if (savedDraw) {
     const adjust = document.createElement("button");
