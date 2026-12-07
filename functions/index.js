@@ -10,8 +10,8 @@ async function nextEvent() {
   const today = new Date(Date.UTC(+p.year, +p.month - 1, +p.day));
   const nowMinutes = Number(p.hour) * 60 + Number(p.minute);
   const schedules = [
-    { day: 4, minutes: 19 * 60, time: "19:00", session: "QUINTA À NOITE" },
-    { day: 6, minutes: 6 * 60, time: "06:00", session: "SÁBADO DE MANHÃ" }
+    { day: 1, minutes: 19 * 60, time: "19:00", session: "SEGUNDA À NOITE" },
+    { day: 4, minutes: 19 * 60, time: "19:00", session: "QUINTA À NOITE" }
   ];
   try {
     const response = await fetch("https://reminiscent-oyster-516.convex.site/evento");
@@ -385,7 +385,7 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 <div class="detail"><span class="symbol">📍</span><span class="time-line"><strong>Local:</strong><span class="detail-value"><span id="event-location">Campo do Corujão</span><button class="edit-time" id="edit-location" type="button" aria-label="Editar local" title="Editar local">✎</button></span></span></div></div>
 <p class="event-status" id="event-status" role="status" aria-live="polite" hidden></p>
 <section class="schedule-editor" id="location-editor" hidden><p class="schedule-title">Editar local</p><div class="schedule-controls"><input id="location-input" type="text" maxlength="100" placeholder="Informe o local" aria-label="Novo local"><button id="location-save" type="button">SALVAR</button></div><p class="schedule-status" id="location-status" role="status"></p></section>
-<section class="schedule-editor" id="schedule-editor" hidden><p class="schedule-title">Editar horário</p><div class="schedule-controls"><input id="schedule-input" type="time" step="60" value="06:00" aria-label="Novo horário"><button id="schedule-save" type="button">SALVAR</button></div><p class="schedule-status" id="schedule-status" role="status"></p></section>
+<section class="schedule-editor" id="schedule-editor" hidden><p class="schedule-title">Editar horário</p><div class="schedule-controls"><input id="schedule-input" type="time" step="60" value="19:00" aria-label="Novo horário"><button id="schedule-save" type="button">SALVAR</button></div><p class="schedule-status" id="schedule-status" role="status"></p></section>
 <div class="notice"><strong>ATENÇÃO!</strong><span class="notice-message">Obrigatório o uso do colete ou de camisas nas cores do colete.</span></div>
 <section class="participants" aria-live="polite">
 <p class="count" id="participant-count">Carregando confirmações...</p>
@@ -563,7 +563,7 @@ locationSave.addEventListener("click", async () => {
   finally { locationSave.disabled = false; }
 });
 editTime.addEventListener("click", () => {
-  scheduleInput.value = eventTime.textContent.trim() || "06:00";
+  scheduleInput.value = eventTime.textContent.trim() || "19:00";
   scheduleStatus.textContent = "Escolha o horário desejado e toque em SALVAR.";
   scheduleEditor.hidden = false;
   scheduleInput.focus();
