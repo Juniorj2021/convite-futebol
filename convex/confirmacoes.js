@@ -18,7 +18,7 @@ export const cancelForEvent=internalMutation({args:{eventDate:v.string(),normali
 export const removeExpired=internalMutation({args:{},returns:v.number(),handler:async ctx=>{
  const now=Date.now();
  const validDate=eventDate=>{
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate))return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(eventDate))return false;
   const parsed=new Date(eventDate+"T12:00:00Z");
   return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===eventDate;
  };
@@ -27,7 +27,7 @@ export const removeExpired=internalMutation({args:{},returns:v.number(),handler:
   const day=new Date(eventDate+"T12:00:00Z").getUTCDay();
   const setting=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.eq("key","horario:"+eventDate)).first();
   const time=setting?.value??(day===1||day===4?"19:00":"06:00");
-  return /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)?time:null;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(time)?time:null;
  };
  let removed=0;
  // Processa lotes pequenos e limitados. Datas mais antigas vêm primeiro; após apagar
