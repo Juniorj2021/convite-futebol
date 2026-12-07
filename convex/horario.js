@@ -10,7 +10,7 @@ export const get = internalQuery({
       .withIndex("by_key", (q) => q.eq("key", key))
       .first();
     const day = new Date(args.eventDate + "T12:00:00Z").getUTCDay();
-    return row?.value ?? (day === 4 ? "19:00" : "06:00");
+    return row?.value ?? ((day === 1 || day === 4) ? "19:00" : "06:00");
   },
 });
 
@@ -38,6 +38,6 @@ export const resetAutomatic = internalMutation({
       .first();
     if (row) await ctx.db.delete(row._id);
     const day = new Date(args.eventDate + "T12:00:00Z").getUTCDay();
-    return day === 4 ? "19:00" : "06:00";
+    return (day === 1 || day === 4) ? "19:00" : "06:00";
   },
 });
