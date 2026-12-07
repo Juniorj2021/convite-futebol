@@ -21,7 +21,7 @@ export const removeExpired=internalMutation({args:{},returns:v.number(),handler:
  const timeFor=async eventDate=>{
   const day=new Date(eventDate+"T12:00:00Z").getUTCDay();
   const setting=settings.find(row=>row.key==="horario:"+eventDate);
-  return setting?.value??(day===4?"19:00":"06:00");
+  return setting?.value??(day===1||day===4?"19:00":"06:00");
  };
  let removed=0;
  // Apaga o resultado do sorteio no mesmo prazo da limpeza do jogo (5h após o horário marcado),
