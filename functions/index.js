@@ -543,8 +543,8 @@ if (eventPicker) {
     dateEditor.hidden = true;
     scheduleEditor.hidden = true;
     locationEditor.hidden = true;
-    closeParticipants();
     closeDrawScreen();
+    closeParticipants();
     savedDraw = null;
     stagedDraw = null;
     teamAdjustMode = false;
