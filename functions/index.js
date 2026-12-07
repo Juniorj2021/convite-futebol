@@ -38,11 +38,31 @@ async function nextEvent() {
   }
   throw new Error("Não foi possível calcular o próximo futebol.");
 }
+function upcomingScheduleEvents() {
+  const zone = "America/Sao_Paulo";
+  const parts = new Intl.DateTimeFormat("en-US", {timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const p = Object.fromEntries(parts.map(x => [x.type,x.value]));
+  const today = new Date(Date.UTC(+p.year,+p.month-1,+p.day));
+  const nowMinutes = Number(p.hour)*60+Number(p.minute);
+  const schedules = [{day:1,minutes:1140,time:"19:00",session:"SEGUNDA À NOITE",short:"SEGUNDA"},{day:4,minutes:1140,time:"19:00",session:"QUINTA À NOITE",short:"QUINTA"}];
+  const events=[];
+  for(let offset=0;offset<=8 && events.length<2;offset++){
+    const d=new Date(today);d.setUTCDate(d.getUTCDate()+offset);
+    const schedule=schedules.find(x=>x.day===d.getUTCDay());
+    if(!schedule)continue;
+    if(offset===0 && nowMinutes>=schedule.minutes+300)continue;
+    const eventDate=d.toISOString().slice(0,10);
+    const date=new Intl.DateTimeFormat("pt-BR",{timeZone:"UTC",weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(d);
+    events.push({eventDate,time:schedule.time,session:schedule.session,short:schedule.short,date});
+  }
+  return events;
+}
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 export async function onRequest(context) {
   const event = await nextEvent();
+  const scheduleEvents = event.manual ? [] : upcomingScheduleEvents();
   const date = event.date;
   const desc = `${event.label} ${date}, às ${event.time}, no Campo do Corujão. Obrigatório o uso do colete ou de camisas nas cores do colete.`;
   const canonical = new URL(context.request.url).origin + "/";
@@ -81,7 +101,7 @@ button:disabled{opacity:.65;cursor:wait}
 .teams-undo-icon{display:block;width:30px;height:30px;min-width:30px;margin:7px 0 0 auto;padding:0;border:0;border-radius:50%;background:#ffffff12;color:#d7e6f6;font-size:23px;font-weight:400;line-height:1;opacity:.72}.teams-undo-icon:hover,.teams-undo-icon:active{background:#ffffff20;color:#fff;opacity:1}.teams-undo-icon:disabled{cursor:wait;opacity:.5}
 .team-members li{touch-action:pan-y}.team-adjust-active .team-members li{padding:5px 7px;margin:2px 0;border:1px dashed #b8f34a55;border-radius:7px;background:#ffffff0b;cursor:grab;touch-action:none}.team-adjust-active .team-members li.player-being-dragged{opacity:.45}
 .team-adjust-active .team-members li{cursor:pointer;-webkit-tap-highlight-color:transparent}.team-adjust-active .team-members li.player-selected{background:#b8f34a!important;color:#102b13!important;border:1px solid #b8f34a!important;border-radius:7px;font-weight:900;box-shadow:0 0 0 2px #b8f34a55}.team-adjust-active .team-group{cursor:pointer}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-active .team-group{border:1px dashed #b8f34a55;border-radius:9px;padding:6px}.team-adjust-active .team-group.drop-target{background:#b8f34a20;border-color:#b8f34a}.team-adjust-note{font-size:12px;color:#d7e6f6;margin:4px 0;text-align:center}.draw-back{background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px;padding:12px 14px}.participants-panel{width:min(100%,580px);max-height:calc(100vh - 48px);overflow-y:auto;padding:20px 20px 12px;background:#102b4d;border:1px solid #7890aa;border-radius:18px;box-shadow:0 20px 60px #0009}.participants-panel .teams-draw{margin-top:28px}.participants-panel h2{font-size:22px;margin:0}.participants-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.participants-close{width:auto;margin:0;padding:9px 12px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:13px}.names{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:8px}.names li{padding:0 0 0 4px;overflow-wrap:anywhere}.participant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#ffffff0d;border-radius:9px}.person-name{overflow-wrap:anywhere}.cancel-button{width:auto;flex:none;margin:0;padding:8px 10px;border:1px solid #ffb4a8;background:transparent;color:#ffd2ca;font-size:12px;border-radius:8px}.empty{color:#c4d2e1;font-size:14px}.cancel-status{min-height:18px;color:#ffd2ca;font-size:13px;margin:12px 0 0}
-.date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.schedule-editor-header .schedule-title{margin:0}.schedule-close{width:30px;height:30px;min-width:30px;margin:0;padding:0;display:grid;place-items:center;background:transparent!important;color:#d7e6f6;border:0!important;border-radius:0;box-shadow:none!important;font-size:22px;line-height:1}.schedule-close:hover,.schedule-close:active{background:transparent!important;color:#b8f34a}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
+.event-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 13px}.event-choice{margin:0;padding:10px 8px;background:#ffffff12;border:1px solid #7890aa;color:#fff;border-radius:10px;font-size:13px;font-weight:900}.event-choice small{display:block;margin-top:3px;font-size:10px;font-weight:600;color:#c4d2e1;text-transform:capitalize}.event-choice.active{background:#b8f34a;color:#102b13;border-color:#b8f34a}.event-choice.active small{color:#24451b}@media(max-width:380px){.event-picker{gap:6px}.event-choice{padding:9px 5px;font-size:12px}}.date-line{display:flex;align-items:center;gap:8px}.date-line .date{flex:1;margin-bottom:12px}.date-reset{width:100%;margin-top:8px;background:#ffffff16;color:#fff;border:1px solid #7890aa;font-size:12px;padding:10px}.schedule-editor{margin:-8px 0 22px;padding:14px;background:#0b2340;border:1px solid #ffffff26;border-radius:12px}.schedule-editor[hidden]{display:none}.schedule-title{font-weight:800;color:#b8f34a;margin:0 0 10px}.schedule-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.schedule-editor-header .schedule-title{margin:0}.schedule-close{width:30px;height:30px;min-width:30px;margin:0;padding:0;display:grid;place-items:center;background:transparent!important;color:#d7e6f6;border:0!important;border-radius:0;box-shadow:none!important;font-size:22px;line-height:1}.schedule-close:hover,.schedule-close:active{background:transparent!important;color:#b8f34a}.schedule-controls{display:flex;gap:8px;align-items:center}.schedule-controls input{min-width:0;flex:1;padding:11px;border:1px solid #68809b;border-radius:9px;font-size:16px}.schedule-controls button{width:auto;margin:0;padding:11px 14px;font-size:13px}.schedule-status{font-size:13px;color:#d7e6f6;margin:8px 0 0}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:18px}
 #enable-push{background:#d7e8ff;color:#102b4d;border:1px solid #9bb9d8;font-size:13px;padding:11px 14px;margin-top:16px}
 #push-help{color:#b7c6d8;font-size:11px;line-height:1.35;text-align:center;margin:7px 0 0}
 
@@ -379,8 +399,8 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 
 
 </style></head><body><div id="football-intro" role="status" aria-label="Carregando Convite Futebol"><div class="intro-lights"></div><div class="intro-pitch"></div><div class="intro-center"><div class="intro-ball" aria-hidden="true">⚽</div><h1 class="intro-title">SEU MELHOR EM CAMPO</h1><div class="intro-line" aria-hidden="true"></div></div></div><main>
-<section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
-<section class="content"><div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
+<section class="hero"><img class="hero-photo" src="${OG_IMAGE}" alt="" onerror="this.onerror=null;this.src=&#39;https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=85&#39;"><div class="hero-content"><span class="tag" id="event-tag">${esc(event.label)}</span><h1>FUTEBOL</h1><button id="games-button" type="button"><span>⚽ JOGOS DO DIA</span><small>CLIQUE AQUI</small></button></div></section>
+<section class="content">${scheduleEvents.length > 1 ? `<div class="event-picker" id="event-picker" aria-label="Escolher programação">${scheduleEvents.map(item => `<button type="button" class="event-choice${item.eventDate===event.eventDate?" active":""}" data-event-date="${item.eventDate}" data-event-label="${item.short}" data-event-time="${item.time}">${item.short}<small>${item.date.split(",").slice(0,2).join(",")}</small></button>`).join("")}</div>` : ""}<div class="date-line"><p class="date" id="event-date-label">${esc(date)}</p><button class="edit-time" id="edit-date" type="button" aria-label="Editar data do futebol" title="Editar data">✎</button></div><section class="schedule-editor" id="date-editor" hidden><div class="schedule-editor-header"><p class="schedule-title">Alterar data do futebol</p><button class="schedule-close" id="date-close" type="button" aria-label="Fechar edição da data" title="Fechar">✕</button></div><div class="schedule-controls"><input id="date-input" type="date" aria-label="Data do futebol"><button id="date-save" type="button">SALVAR</button></div><button id="date-reset" type="button" class="date-reset">VOLTAR À AGENDA AUTOMÁTICA</button><p class="schedule-status" id="date-status" role="status"></p></section>
 <div class="details"><div class="detail"><span class="symbol">⏰</span><span class="time-line"><strong>Horário:</strong><span class="detail-value"><span id="event-time">${esc(event.time)}</span><button class="edit-time" id="edit-time" type="button" aria-label="Editar horário" title="Editar horário">✎</button></span></span></div>
 <div class="detail"><span class="symbol">📍</span><span class="time-line"><strong>Local:</strong><span class="detail-value"><span id="event-location">Campo do Corujão</span><button class="edit-time" id="edit-location" type="button" aria-label="Editar local" title="Editar local">✎</button></span></span></div></div>
 <p class="event-status" id="event-status" role="status" aria-live="polite" hidden></p>
@@ -433,6 +453,7 @@ if (footballIntro) {
   }, 2050);
 }
 window.NEXT_EVENT_DATE = "${event.eventDate}";
+window.SCHEDULE_EVENTS = ${JSON.stringify(scheduleEvents)};
 const form = document.getElementById("confirm-form");
 const input = document.getElementById("participant-name");
 const button = document.getElementById("submit-button");
@@ -453,6 +474,9 @@ const participantsToggle = document.getElementById("participants-toggle");
 const participantsScreen = document.getElementById("participants-screen");
 const participantsClose = document.getElementById("participants-close");
 const eventTime = document.getElementById("event-time");
+const eventDateLabel = document.getElementById("event-date-label");
+const eventTag = document.getElementById("event-tag");
+const eventPicker = document.getElementById("event-picker");
 const editDate = document.getElementById("edit-date");
 const dateEditor = document.getElementById("date-editor");
 const dateInput = document.getElementById("date-input");
@@ -505,6 +529,31 @@ document.addEventListener("keydown", event => {
   else if (!participantsScreen.hidden) closeParticipants();
 });
 
+if (eventPicker) {
+  eventPicker.addEventListener("click", async event => {
+    const choice = event.target.closest(".event-choice");
+    if (!choice || choice.dataset.eventDate === window.NEXT_EVENT_DATE) return;
+    window.NEXT_EVENT_DATE = choice.dataset.eventDate;
+    eventPicker.querySelectorAll(".event-choice").forEach(button => button.classList.toggle("active", button === choice));
+    const selected = window.SCHEDULE_EVENTS.find(item => item.eventDate === window.NEXT_EVENT_DATE);
+    if (selected) {
+      eventDateLabel.textContent = selected.date;
+      eventTag.textContent = selected.short === "SEGUNDA" ? "JOGO DE SEGUNDA" : "JOGO DE QUINTA";
+    }
+    dateEditor.hidden = true;
+    scheduleEditor.hidden = true;
+    locationEditor.hidden = true;
+    closeParticipants();
+    closeDrawScreen();
+    savedDraw = null;
+    stagedDraw = null;
+    teamAdjustMode = false;
+    arrivedNames = new Set();
+    count.textContent = "Carregando confirmações...";
+    status.textContent = "";
+    await Promise.all([loadSchedule(), loadParticipants()]);
+  });
+}
 editDate.addEventListener("click", () => { dateInput.value = window.NEXT_EVENT_DATE; dateStatus.textContent = ""; dateEditor.hidden = false; });
 dateClose.addEventListener("click", () => { dateEditor.hidden = true; dateStatus.textContent = ""; dateSave.disabled = false; });
 async function saveEventDate(eventDate) {
@@ -1133,7 +1182,7 @@ form.addEventListener("submit", async event => {
     const response = await fetch("/api/confirmacoes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: input.value })
+      body: JSON.stringify({ name: input.value, eventDate: window.NEXT_EVENT_DATE })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Não foi possível confirmar.");
