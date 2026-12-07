@@ -5,7 +5,7 @@ async function eventDateKey() {
   const parts=new Intl.DateTimeFormat("en-US",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
   const today=new Date(Date.UTC(+p.year,+p.month-1,+p.day)), now=Number(p.hour)*60+Number(p.minute);
-  const schedules=[{day:4,minutes:1140},{day:6,minutes:360}];
+  const schedules=[{day:1,minutes:1140},{day:4,minutes:1140}];
   for(let offset=0;offset<=7;offset++){const d=new Date(today);d.setUTCDate(d.getUTCDate()+offset);const q=schedules.find(x=>x.day===d.getUTCDay());if(!q)continue;if(offset===0&&now>=q.minutes+300)continue;return d.toISOString().slice(0,10);}
   throw new Error("Não foi possível calcular a data do próximo futebol.");
 }
