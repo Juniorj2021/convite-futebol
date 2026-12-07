@@ -17,27 +17,38 @@ export const addForEvent=internalMutation({args:{eventDate:v.string(),name:v.str
 export const cancelForEvent=internalMutation({args:{eventDate:v.string(),normalizedName:v.string(),name:v.string(),cancellationToken:v.optional(v.string())},returns:v.boolean(),handler:async(ctx,args)=>{const row=await ctx.db.query("confirmacoes").withIndex("by_eventDate_and_normalizedName",q=>q.eq("eventDate",args.eventDate).eq("normalizedName",args.normalizedName)).first();if(!row)return false;await ctx.db.delete(row._id);const arrivalKey="chegadas:"+args.eventDate;const arrivalRow=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.eq("key",arrivalKey)).first();if(arrivalRow){let arrivals=[];try{const parsed=JSON.parse(arrivalRow.value);if(Array.isArray(parsed))arrivals=parsed.filter(name=>typeof name==="string"&&name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pt-BR")!==args.normalizedName);}catch{}await ctx.db.patch(arrivalRow._id,{value:JSON.stringify(arrivals)});}await ctx.scheduler.runAfter(0,internal.push.sendNotification,{title:"↩️ Jogador saiu da lista",body:args.name+" retirou seu nome da lista de confirmados.",kind:"player-removed",url:"/"});return true;}});
 export const removeExpired=internalMutation({args:{},returns:v.number(),handler:async ctx=>{
  const now=Date.now();
- const settings=await ctx.db.query("configuracoes").collect();
+ const validDate=eventDate=>{
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate))return false;
+  const parsed=new Date(eventDate+"T12:00:00Z");
+  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===eventDate;
+ };
  const timeFor=async eventDate=>{
+  if(!validDate(eventDate))return null;
   const day=new Date(eventDate+"T12:00:00Z").getUTCDay();
-  const setting=settings.find(row=>row.key==="horario:"+eventDate);
-  return setting?.value??(day===1||day===4?"19:00":"06:00");
+  const setting=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.eq("key","horario:"+eventDate)).first();
+  const time=setting?.value??(day===1||day===4?"19:00":"06:00");
+  return /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)?time:null;
  };
  let removed=0;
- // Apaga o resultado do sorteio no mesmo prazo da limpeza do jogo (5h após o horário marcado),
- // mesmo que a lista de confirmações já esteja vazia.
- for(const row of settings){
-  const prefix=row.key.startsWith("sorteio:")?"sorteio:":row.key.startsWith("chegadas:")?"chegadas:":null;
-  if(!prefix)continue;
-  const eventDate=row.key.slice(prefix.length);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(eventDate))continue;
-  const time=await timeFor(eventDate);
-  const start=new Date(eventDate+"T"+time+":00-03:00").getTime();
-  if(Number.isFinite(start)&&now>=start+5*60*60*1000)await ctx.db.delete(row._id);
+ // Processa lotes pequenos e limitados. Datas mais antigas vêm primeiro; após apagar
+ // um lote, a próxima execução continua do próximo registro sem varrer a tabela inteira.
+ const configBatches=[
+  await ctx.db.query("configuracoes").withIndex("by_key",q=>q.gte("key","chegadas:").lt("key","chegadas;")).take(500),
+  await ctx.db.query("configuracoes").withIndex("by_key",q=>q.gte("key","sorteio:").lt("key","sorteio;")).take(500)
+ ];
+ for(const batch of configBatches){
+  for(const row of batch){
+   const eventDate=row.key.slice(row.key.indexOf(":")+1);
+   const time=await timeFor(eventDate);
+   if(!time)continue;
+   const start=new Date(eventDate+"T"+time+":00-03:00").getTime();
+   if(Number.isFinite(start)&&now>=start+5*60*60*1000)await ctx.db.delete(row._id);
+  }
  }
- const rows=await ctx.db.query("confirmacoes").take(1000);
+ const rows=await ctx.db.query("confirmacoes").withIndex("by_eventDate").order("asc").take(500);
  for(const row of rows){
   const time=await timeFor(row.eventDate);
+  if(!time)continue;
   const start=new Date(row.eventDate+"T"+time+":00-03:00").getTime();
   if(Number.isFinite(start)&&now>=start+5*60*60*1000){await ctx.db.delete(row._id);removed++;}
  }
