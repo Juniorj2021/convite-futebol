@@ -19,7 +19,7 @@ async function nextEvent() {
     if (response.ok && configured.eventDate) {
       const candidate = new Date(configured.eventDate + "T12:00:00Z");
       const date = new Intl.DateTimeFormat("pt-BR", {timeZone:"UTC",weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(candidate);
-      return {eventDate:configured.eventDate,time:"06:00",session:"FUTEBOL EXTRAORDINÁRIO",label:"EVENTO ESPECIAL",date,manual:true};
+      return {eventDate:configured.eventDate,time:configured.time || "19:00",session:"FUTEBOL EXTRAORDINÁRIO",label:"EVENTO ESPECIAL",date,manual:true};
     }
   } catch {}
   for (let offset = 0; offset <= 7; offset++) {
