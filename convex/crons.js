@@ -1,8 +1,10 @@
 import { cronJobs } from "convex/server";
+import { internal } from "./_generated/api";
 
-// PAUSADO TEMPORARIAMENTE: a rotina de limpeza estava apagando confirmações
-// que deveriam permanecer disponíveis. Reativar somente após corrigir e validar
-// a seleção/paginação dos registros e o cálculo do prazo de cada evento.
 const crons = cronJobs();
+
+// Executa a verificação a cada 15 minutos; remove cada evento somente
+// depois de completar 5 horas do horário agendado.
+crons.interval("cleanup-expired-attendance", { minutes: 15 }, internal.confirmacoes.removeExpired, {});
 
 export default crons;
