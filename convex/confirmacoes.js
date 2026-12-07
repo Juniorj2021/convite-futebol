@@ -18,7 +18,7 @@ export const cancelForEvent=internalMutation({args:{eventDate:v.string(),normali
 export const removeExpired=internalMutation({args:{},returns:v.number(),handler:async ctx=>{
  const now=Date.now();
  const validDate=eventDate=>{
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(eventDate))return false;
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate))return false;
   const parsed=new Date(eventDate+"T12:00:00Z");
   return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===eventDate;
  };
@@ -26,31 +26,47 @@ export const removeExpired=internalMutation({args:{},returns:v.number(),handler:
   if(!validDate(eventDate))return null;
   const day=new Date(eventDate+"T12:00:00Z").getUTCDay();
   const setting=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.eq("key","horario:"+eventDate)).first();
-  const time=setting?.value??(day===1||day===4?"19:00":"06:00");
-  return /^([01]\d|2[0-3]):[0-5]\d$/.test(time)?time:null;
+  // Dias oficiais: segunda e quinta às 19h. Outros dias só usam horário
+  // explicitamente configurado; nunca presumir 06h e apagar presença por engano.
+  const time=setting?.value??(day===1||day===4?"19:00":null);
+  return typeof time==="string"&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)?time:null;
+ };
+ const expired=async eventDate=>{
+  const time=await timeFor(eventDate);
+  if(!time)return false;
+  const start=new Date(eventDate+"T"+time+":00-03:00").getTime();
+  return Number.isFinite(start)&&now>=start+5*60*60*1000;
  };
  let removed=0;
- // Processa lotes pequenos e limitados. Datas mais antigas vêm primeiro; após apagar
- // um lote, a próxima execução continua do próximo registro sem varrer a tabela inteira.
- const configBatches=[
-  await ctx.db.query("configuracoes").withIndex("by_key",q=>q.gte("key","chegadas:").lt("key","chegadas;")).take(500),
-  await ctx.db.query("configuracoes").withIndex("by_key",q=>q.gte("key","sorteio:").lt("key","sorteio;")).take(500)
- ];
- for(const batch of configBatches){
-  for(const row of batch){
-   const eventDate=row.key.slice(row.key.indexOf(":")+1);
-   const time=await timeFor(eventDate);
-   if(!time)continue;
-   const start=new Date(eventDate+"T"+time+":00-03:00").getTime();
-   if(Number.isFinite(start)&&now>=start+5*60*60*1000)await ctx.db.delete(row._id);
+ // Paginação: não limitar a leitura aos 500 registros mais antigos.
+ // A cada página, apagar somente os eventos cujo prazo real já terminou.
+ let cursor=null;
+ let done=false;
+ while(!done){
+  const page=await ctx.db.query("confirmacoes").withIndex("by_eventDate").order("asc").paginate({numItems:200,cursor});
+  for(const row of page.page){
+   if(await expired(row.eventDate)){
+    await ctx.db.delete(row._id);
+    removed++;
+   }
   }
+  cursor=page.continueCursor;
+  done=page.isDone;
  }
- const rows=await ctx.db.query("confirmacoes").withIndex("by_eventDate").order("asc").take(500);
- for(const row of rows){
-  const time=await timeFor(row.eventDate);
-  if(!time)continue;
-  const start=new Date(row.eventDate+"T"+time+":00-03:00").getTime();
-  if(Number.isFinite(start)&&now>=start+5*60*60*1000){await ctx.db.delete(row._id);removed++;}
+ // Metadados de chegada/sorteio são removidos somente depois do mesmo prazo
+ // de cinco horas, também com paginação para não deixar eventos presos.
+ for(const prefix of ["chegadas:","sorteio:"]){
+  let configCursor=null;
+  let configDone=false;
+  while(!configDone){
+   const page=await ctx.db.query("configuracoes").withIndex("by_key",q=>q.gte("key",prefix).lt("key",prefix+"~")).paginate({numItems:200,cursor:configCursor});
+   for(const row of page.page){
+    const eventDate=row.key.slice(prefix.length);
+    if(await expired(eventDate))await ctx.db.delete(row._id);
+   }
+   configCursor=page.continueCursor;
+   configDone=page.isDone;
+  }
  }
  return removed;
 }});
