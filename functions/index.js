@@ -64,7 +64,7 @@ export async function onRequest(context) {
   const event = await nextEvent();
   const scheduleEvents = event.manual ? [] : upcomingScheduleEvents();
   const date = event.date;
-  const desc = `${event.label} ${date}, às ${event.time}, no Campo do Corujão. Obrigatório o uso do colete ou de camisas nas cores do colete.`;
+  const desc = `${event.label} ${date}, às ${event.time}, no Campo do Corujão.`;
   const canonical = new URL(context.request.url).origin + "/";
   const html = `<!doctype html>
 <html lang="pt-BR"><head>
@@ -87,11 +87,7 @@ main{width:min(100%,620px);overflow:hidden;border-radius:22px;background:#102b4d
 h1{font-size:clamp(34px,8vw,54px);line-height:.98;margin:0;font-weight:900;letter-spacing:-1.5px}
 .content{padding:28px}.date{color:#b8f34a;font-weight:800;font-size:18px;text-transform:capitalize;margin:0 0 22px}
 .details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px;align-items:center;margin-bottom:12px}.detail{display:flex;gap:10px;align-items:center;font-size:16px;min-width:0}.detail .time-line{min-width:0;flex-wrap:wrap}.detail strong{white-space:nowrap}.event-status[hidden]{display:none}.event-status{margin:0 0 12px;padding:6px 9px;border-radius:9px;background:#ffffff0d;border:1px solid #ffffff26;text-align:center;font-weight:900;font-size:12px;line-height:1.15;letter-spacing:.2px;color:#ffd2ca}.event-status.confirmed{color:#b8f34a;border-color:#b8f34a66;background:#b8f34a12}.time-line{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.detail-value{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}.edit-time{flex:0 0 30px;min-width:30px;width:30px;height:30px;margin:0;padding:0;border:1px solid #7890aa;border-radius:8px;background:#ffffff16;color:#b8f34a;font-size:16px;line-height:1}.symbol{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#ffffff14;font-size:19px;flex:none}
-.notice{border-left:4px solid #b8f34a;background:#ffffff0d;padding:15px 16px;border-radius:0 12px 12px 0;line-height:1.5;margin:22px 0 26px}
 /* Aviso em uma única linha, com fonte adaptável à largura da tela */
-.notice{white-space:normal;padding-left:8px;padding-right:8px;line-height:1.25}
-.notice strong{display:block;margin:0 0 3px}
-.notice-message{display:block;width:100%;text-align:left;white-space:nowrap;font-size:clamp(11px,3.1vw,16px);line-height:1.25}
 .form-title{font-size:20px;margin:0 0 12px}.name-input{width:100%;padding:16px;border:1px solid #68809b;border-radius:12px;background:#fff;color:#102b4d;font-size:17px;outline:none}.name-input:focus{border-color:#b8f34a;box-shadow:0 0 0 3px #b8f34a33}
 button{width:100%;border:0;cursor:pointer;text-align:center;background:#b8f34a;color:#102b13;font-weight:900;font-size:17px;padding:17px 20px;border-radius:12px;margin-top:12px}
 button:disabled{opacity:.65;cursor:wait}
@@ -140,7 +136,6 @@ button:disabled{opacity:.65;cursor:wait}
   .symbol{width:29px;height:29px;border-radius:9px;font-size:15px;flex:0 0 29px}.edit-time{width:25px;height:25px;font-size:13px}.event-status{font-size:11px;padding:7px 9px;margin:0 0 13px}
   .count{font-size:13px}
   .participant-row{min-height:45px;padding:9px 10px}
-  .notice{padding:12px 14px;margin:13px 0 16px;font-size:13px;line-height:1.45}.participants{align-items:center;padding:10px 12px;gap:10px;margin:0 0 14px}
   .count{font-size:13px;line-height:1.35}
   .participants-toggle{padding:9px 11px;font-size:12px}.form-title{font-size:18px;margin:0 0 9px}.name-input{font-size:16px;padding:13px}button{font-size:14px;padding:13px 14px;margin-top:10px}.status{font-size:13px;min-height:18px;margin:8px 0 0}.foot{font-size:11px;margin-top:12px}
   .participants-screen{padding:12px}
@@ -182,7 +177,6 @@ button:disabled{opacity:.65;cursor:wait}
   .detail-value{font-size:clamp(10px,2.9vw,13px);gap:3px}
   .symbol{width:26px;height:26px;flex:0 0 26px;font-size:14px}
   .event-status{padding:7px 9px;margin-bottom:9px;font-size:12px}
-  .notice{padding:9px 11px;margin:9px 0 11px;font-size:12px;line-height:1.35}
   .participants{padding:8px 10px;margin-bottom:10px}
   .participants-toggle{padding:8px 10px;font-size:11px}
   .form-title{font-size:16px;margin-bottom:7px}
@@ -195,7 +189,6 @@ button:disabled{opacity:.65;cursor:wait}
   .hero{min-height:clamp(155px,24svh,185px)}
   .content{padding-top:9px;padding-bottom:8px}
   .date{margin-bottom:7px}
-  .notice{margin-top:7px;margin-bottom:8px}
   .participants{margin-bottom:8px}
   .foot{margin-top:5px}
 }
@@ -233,7 +226,6 @@ button:disabled{opacity:.65;cursor:wait}
   .details{gap:9px;margin-bottom:9px}
   .detail{min-height:52px;padding:8px 10px}
   .event-status{margin-bottom:9px;padding:6px 9px;font-size:12px}
-  .notice{padding:10px 12px;margin:11px 0 13px;line-height:1.35;font-size:13px}
   .participants{padding:10px 12px;margin-bottom:12px}
   .form-title{font-size:18px;margin-bottom:8px}
   .name-input{padding:12px}
@@ -266,7 +258,6 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
   .detail{min-height:44px;padding:6px 9px}
   .symbol{width:30px;height:30px;border-radius:9px;font-size:16px}
   .event-status{font-size:11px;padding:5px 8px;margin:0 0 7px}
-  .notice{font-size:12px;line-height:1.25;padding:7px 10px;margin:7px 0 8px}
   .participants{padding:7px 10px;margin-bottom:8px}
   .count{font-size:13px}
   .participants-toggle{padding:8px 11px;font-size:11px}
@@ -285,7 +276,6 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
   main{height:100dvh;min-height:0;max-height:100dvh}
   .content{min-height:0;padding-bottom:4px}
   .event-status{margin-bottom:2px;padding-top:4px;padding-bottom:4px}
-  .notice{margin-top:3px;margin-bottom:5px;padding-top:6px;padding-bottom:6px}
   .participants{margin-bottom:5px;padding-top:6px;padding-bottom:6px}
   .form-title{margin-bottom:4px}
   .name-input{padding-top:8px;padding-bottom:8px}
@@ -328,7 +318,6 @@ main{min-height:calc(100svh - 48px);display:flex;flex-direction:column}
 /* Espaçamento vertical uniforme do status entre detalhes e aviso */
 .details{margin-bottom:10px!important}
 .event-status{margin:0 0 10px!important}
-.notice{margin:0 0 26px!important}
 
 .arrival-control{display:flex;align-items:center;gap:6px;flex:0 0 auto;color:#d7e6f6;font-size:11px;font-weight:800;white-space:nowrap}
 .arrival-control input{width:17px;height:17px;accent-color:#b8f34a;margin:0}
@@ -406,7 +395,7 @@ button.participants-close:hover,button.participants-close:active{color:#b8f34a}
 <p class="event-status" id="event-status" role="status" aria-live="polite" hidden></p>
 <section class="schedule-editor" id="location-editor" hidden><p class="schedule-title">Editar local</p><div class="schedule-controls"><input id="location-input" type="text" maxlength="100" placeholder="Informe o local" aria-label="Novo local"><button id="location-save" type="button">SALVAR</button></div><p class="schedule-status" id="location-status" role="status"></p></section>
 <section class="schedule-editor" id="schedule-editor" hidden><p class="schedule-title">Editar horário</p><div class="schedule-controls"><input id="schedule-input" type="time" step="60" value="19:00" aria-label="Novo horário"><button id="schedule-save" type="button">SALVAR</button></div><p class="schedule-status" id="schedule-status" role="status"></p></section>
-<div class="notice"><strong>ATENÇÃO!</strong><span class="notice-message">Obrigatório o uso do colete ou de camisas nas cores do colete.</span></div>
+
 <section class="participants" aria-live="polite">
 <p class="count" id="participant-count">Carregando confirmações...</p>
 <button class="participants-toggle" id="participants-toggle" type="button" aria-expanded="false" aria-controls="participants-screen">VER NOMES</button>
